@@ -600,7 +600,7 @@ async function drawCard(c: CardText, tithi: number): Promise<Blob | null> {
 /**
  * Share today's panchang as a status-sized image card: opens a preview, then
  * the phone's share sheet (WhatsApp status, groups…) or a download on desktop.
- * With `links`, also shows the WhatsApp-text and copy-link buttons.
+ * With `links`, also shows a copy-link button.
  */
 export function PanchangShare({
   day,
@@ -757,7 +757,7 @@ export function PanchangShare({
         <Share2 aria-hidden="true" />
         {tt('share.label')}
       </Button>
-      {links && <ShareButtons text={shareText} path={PATH} source={source} sheet={false} />}
+      {links && <ShareButtons text={shareText} path={PATH} source={source} sheet={false} whatsapp={false} />}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[95dvh] overflow-y-auto sm:max-w-md">
