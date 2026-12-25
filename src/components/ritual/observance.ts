@@ -117,3 +117,32 @@ export function signedInHref(path: string, signedIn: boolean): string {
 export function remindHref(key: ObservanceKey): string {
   return `/reminders?tab=preferences&remind=${key}`;
 }
+
+/** Amanta months in order from Chaitra, as the panchang API names them. */
+const LUNAR_ORDER = [
+  'Chaitra',
+  'Vaishakha',
+  'Jyeshtha',
+  'Ashadha',
+  'Shravana',
+  'Bhadrapada',
+  'Ashwin',
+  'Kartika',
+  'Margashirsha',
+  'Pausha',
+  'Magha',
+  'Phalguna',
+];
+
+/**
+ * Vikram Samvat year for a civil date and its amanta month. The year turns at
+ * Chaitra Shukla Pratipada (March/April), so Pausha–Phalguna days that fall in
+ * January–April still belong to the previous Samvat year.
+ */
+export function vikramSamvat(dateKey: string, lunarMonthEn: string | null | undefined): number | null {
+  const year = Number(dateKey.slice(0, 4));
+  const month = Number(dateKey.slice(5, 7));
+  const index = LUNAR_ORDER.findIndex((m) => lunarMonthEn?.replace(/^Adhik\s+/i, '') === m);
+  if (!year || !month || index < 0) return null;
+  return month <= 4 && index >= 9 ? year + 56 : year + 57;
+}

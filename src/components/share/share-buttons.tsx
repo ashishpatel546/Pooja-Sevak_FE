@@ -38,6 +38,7 @@ export function ShareButtons({
   source,
   className,
   size = 'sm',
+  sheet = true,
 }: {
   text: string;
   /** Public site path to share, e.g. '/muhurat?kind=vivah'. */
@@ -46,6 +47,8 @@ export function ShareButtons({
   source: string;
   className?: string;
   size?: 'sm' | 'default';
+  /** Show the phone's share-sheet button (off where the caller has its own Share). */
+  sheet?: boolean;
 }) {
   const t = useT('tools');
   const canShare = useCanShare();
@@ -92,7 +95,7 @@ export function ShareButtons({
         <Link2 aria-hidden="true" />
         {t('share.copy')}
       </Button>
-      {canShare && (
+      {sheet && canShare && (
         <Button size={size} variant="outline" onClick={native}>
           <Share2 aria-hidden="true" />
           {t('share.native')}

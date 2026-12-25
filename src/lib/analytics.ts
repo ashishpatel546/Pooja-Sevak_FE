@@ -32,7 +32,7 @@ export type AnalyticsEvent =
 export type AnalyticsParams = {
   tool?: AnalyticsTool;
   /** share: whatsapp | copy | native | image */
-  channel?: 'whatsapp' | 'copy' | 'native' | 'image';
+  channel?: 'whatsapp' | 'copy' | 'native' | 'image' | 'image_send' | 'image_download';
   /** What was shared or where an action started (e.g. 'milan', 'muhurat', 'puja', 'report'). */
   source?: string;
   /** Muhurat tab or booking type. */

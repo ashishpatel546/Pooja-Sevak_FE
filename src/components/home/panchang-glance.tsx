@@ -8,43 +8,15 @@ import { samePlace, type Place } from '@/lib/place';
 import type { Observance, PanchangDay } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Mandala } from '@/components/brand/mandala';
+import { PanchangShare } from '@/components/share/panchang-share';
 import { MoonPhase } from '@/components/ritual/moon-phase';
 import { ObservanceIcon } from '@/components/ritual/observance-icon';
-import { isOnDay, observanceId, pakshaOf } from '@/components/ritual/observance';
+import { isOnDay, observanceId, pakshaOf, vikramSamvat } from '@/components/ritual/observance';
 import { PlaceControl } from '@/components/ritual/place-control';
 import { TithiStrip } from '@/components/ritual/tithi-timeline';
 import { useDays } from '@/components/ritual/use-days';
 import { usePanchangText } from '@/components/ritual/use-panchang-text';
 import { usePlaceName } from '@/components/ritual/use-place';
-
-/** Amanta months in order from Chaitra, as the panchang API names them. */
-const LUNAR_ORDER = [
-  'Chaitra',
-  'Vaishakha',
-  'Jyeshtha',
-  'Ashadha',
-  'Shravana',
-  'Bhadrapada',
-  'Ashwin',
-  'Kartika',
-  'Margashirsha',
-  'Pausha',
-  'Magha',
-  'Phalguna',
-];
-
-/**
- * Vikram Samvat year for a civil date and its amanta month. The year turns at
- * Chaitra Shukla Pratipada (March/April), so Pausha–Phalguna days that fall in
- * January–April still belong to the previous Samvat year.
- */
-export function vikramSamvat(dateKey: string, lunarMonthEn: string | null | undefined): number | null {
-  const year = Number(dateKey.slice(0, 4));
-  const month = Number(dateKey.slice(5, 7));
-  const index = LUNAR_ORDER.findIndex((m) => lunarMonthEn?.replace(/^Adhik\s+/i, '') === m);
-  if (!year || !month || index < 0) return null;
-  return month <= 4 && index >= 9 ? year + 56 : year + 57;
-}
 
 function Fact({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
   return (
@@ -242,7 +214,10 @@ export function PanchangGlance({
             {tp('place.fallback', { place: name(fellBack) })}
           </p>
         )}
-        <PlaceControl place={fellBack ?? place} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <PlaceControl place={fellBack ?? place} />
+          <PanchangShare day={day} place={place} source="home" />
+        </div>
       </div>
     </section>
   );
