@@ -39,6 +39,7 @@ export function ShareButtons({
   className,
   size = 'sm',
   sheet = true,
+  whatsapp = true,
 }: {
   text: string;
   /** Public site path to share, e.g. '/muhurat?kind=vivah'. */
@@ -49,6 +50,8 @@ export function ShareButtons({
   size?: 'sm' | 'default';
   /** Show the phone's share-sheet button (off where the caller has its own Share). */
   sheet?: boolean;
+  /** Show the WhatsApp text-link button. */
+  whatsapp?: boolean;
 }) {
   const t = useT('tools');
   const canShare = useCanShare();
@@ -75,22 +78,24 @@ export function ShareButtons({
 
   return (
     <div role="group" aria-label={t('share.label')} className={cn('flex flex-wrap items-center gap-2', className)}>
-      <Button
-        size={size}
-        variant="outline"
-        nativeButton={false}
-        render={
-          <a
-            href={whatsappHref(text, `${origin}${path}`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track('share_clicked', { channel: 'whatsapp', source })}
-          />
-        }
-      >
-        <MessageCircle aria-hidden="true" />
-        {t('share.whatsapp')}
-      </Button>
+      {whatsapp && (
+        <Button
+          size={size}
+          variant="outline"
+          nativeButton={false}
+          render={
+            <a
+              href={whatsappHref(text, `${origin}${path}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track('share_clicked', { channel: 'whatsapp', source })}
+            />
+          }
+        >
+          <MessageCircle aria-hidden="true" />
+          {t('share.whatsapp')}
+        </Button>
+      )}
       <Button size={size} variant="outline" onClick={copy}>
         <Link2 aria-hidden="true" />
         {t('share.copy')}
