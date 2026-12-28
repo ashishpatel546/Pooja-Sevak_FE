@@ -757,7 +757,15 @@ export type FestivalId =
   | 'dev_uthani_ekadashi'
   | 'tulsi_vivah'
   | 'vivah_panchami'
-  | 'gita_jayanti';
+  | 'gita_jayanti'
+  | 'lohri'
+  | 'pongal'
+  | 'vaisakhi'
+  | 'vishwakarma_puja'
+  | 'onam'
+  | 'mahavir_jayanti'
+  | 'rang_panchami'
+  | 'dev_deepawali';
 
 /** Big festivals, fasts and puja days, divine birthdays. */
 export type FestivalCategory = 'major' | 'vrat' | 'jayanti';

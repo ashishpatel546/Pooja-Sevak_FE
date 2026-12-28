@@ -6,6 +6,7 @@ import {
   Flame,
   Flower2,
   Gem,
+  Hammer,
   HeartHandshake,
   Leaf,
   MoonStar,
@@ -14,6 +15,7 @@ import {
   Swords,
   TreeDeciduous,
   Waves,
+  Wheat,
   type LucideIcon,
 } from 'lucide-react';
 import type { FestivalId, ObservanceKey } from '@/lib/types';
@@ -52,6 +54,12 @@ const FESTIVAL_GLYPH: Partial<Record<FestivalId, LucideIcon | 'diya'>> = {
   hariyali_teej: Leaf,
   tulsi_vivah: Leaf,
   vivah_panchami: HeartHandshake,
+  lohri: Flame,
+  pongal: Sun,
+  vaisakhi: Wheat,
+  vishwakarma_puja: Hammer,
+  rang_panchami: Palette,
+  dev_deepawali: 'diya',
 };
 
 /**
