@@ -12,6 +12,7 @@ import { dateKeyIn } from '@/lib/format';
 import { IST_ZONE } from '@/lib/place';
 import { Button } from '@/components/ui/button';
 import { ObservanceIcon } from './observance-icon';
+import { FestivalMoreLink } from './festival-more-link';
 import {
   groupByMonth,
   OBSERVANCE_KEYS,
@@ -123,6 +124,7 @@ export function ObservanceRow({
             ))}
           </p>
         )}
+        {o.festival && <FestivalMoreLink festival={o.festival} name={name} className="mt-3" />}
       </div>
 
       {!compact && remindKey && (

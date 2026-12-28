@@ -13,6 +13,7 @@ import { dateKeyIn } from '@/lib/format';
 import { IST_ZONE } from '@/lib/place';
 import { Button } from '@/components/ui/button';
 import { ObservanceIcon } from './observance-icon';
+import { FestivalMoreLink } from './festival-more-link';
 import {
   groupByMonth,
   observanceId,
@@ -107,6 +108,7 @@ function NextFestival({ o, pujaNames, tz }: { o: Observance; pujaNames?: PujaNam
               )}
             </p>
             {text(o, 'description') && <p className="mt-3 max-w-2xl">{text(o, 'description')}</p>}
+            {o.festival && <FestivalMoreLink festival={o.festival} name={name} onDark className="mt-4" />}
             <PujaLinks o={o} pujaNames={pujaNames} tz={tz} onDark />
           </div>
         </div>
@@ -164,7 +166,7 @@ export function FestivalCard({
   });
 
   return (
-    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-diya/30 bg-card p-5 transition-colors hover:border-diya/60">
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-diya/30 bg-card p-5 transition hover:-translate-y-0.5 hover:border-diya/60 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div className="flex items-start justify-between gap-3">
         <div className="text-center" aria-hidden="true" suppressHydrationWarning>
           <span className="block font-heading text-4xl leading-none text-heading">{dayNum}</span>
@@ -196,6 +198,7 @@ export function FestivalCard({
       )}
       <div className="mt-auto">
         <PujaLinks o={o} pujaNames={pujaNames} tz={tz} />
+        {o.festival && <FestivalMoreLink festival={o.festival} name={text(o, 'name')} className="mt-4" />}
       </div>
     </article>
   );
