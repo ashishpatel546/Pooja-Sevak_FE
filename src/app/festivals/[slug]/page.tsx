@@ -21,6 +21,7 @@ import { FestivalActions, FestivalLunarLine, FestivalWhen } from '@/components/r
 import { observanceBookingDay, pujaHrefFor } from '@/lib/booking-date';
 import { DEFAULT_PLACE } from '@/lib/place';
 import { yearDays } from '@/lib/festivals';
+import { festivalStory, type FestivalStory } from '@/lib/festival-stories';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -176,6 +177,29 @@ function Timings({
   );
 }
 
+function Story({ story, customsTitle }: { story: FestivalStory; customsTitle: string }) {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
+      <div className="max-w-prose space-y-4 text-lg leading-relaxed">
+        {story.story.map((para, i) => (
+          <p key={i}>{para}</p>
+        ))}
+      </div>
+      <div className="rounded-2xl border border-diya/40 bg-chandan/60 p-5 dark:bg-card">
+        <h3 className="font-heading text-xl text-heading">{customsTitle}</h3>
+        <ul className="mt-3 space-y-3">
+          {story.customs.map((line, i) => (
+            <li key={i} className="flex gap-3">
+              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-sindoor" aria-hidden="true" />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 function PujaList({
   o,
   pujaNames,
@@ -224,6 +248,7 @@ export default async function FestivalPage({ params }: Props) {
   const year = o ? o.date.slice(0, 4) : '';
   const path = festivalHref(id);
   const h2 = cn('text-3xl', locale === 'hi' ? 'leading-[1.3]' : 'leading-tight');
+  const story = festivalStory(id, locale);
 
   return (
     <>
@@ -309,6 +334,17 @@ export default async function FestivalPage({ params }: Props) {
               <Timings o={o} day={view.day} place={view.place} locale={locale} t={t} />
             </div>
           </section>
+
+          {story && (
+            <section aria-labelledby="story">
+              <h2 id="story" className={h2}>
+                {t('fpage.storyTitle', { name })}
+              </h2>
+              <div className="mt-6">
+                <Story story={story} customsTitle={t('fpage.customsTitle')} />
+              </div>
+            </section>
+          )}
 
           <section aria-labelledby="pujas">
             <h2 id="pujas" className={h2}>
