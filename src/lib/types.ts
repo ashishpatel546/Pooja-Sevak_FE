@@ -733,7 +733,35 @@ export type FestivalId =
   | 'diwali'
   | 'govardhan_puja'
   | 'bhai_dooj'
-  | 'chhath_puja';
+  | 'chhath_puja'
+  | 'sakat_chauth'
+  | 'mauni_amavasya'
+  | 'ratha_saptami'
+  | 'sheetala_ashtami'
+  | 'parshuram_jayanti'
+  | 'sita_navami'
+  | 'narasimha_jayanti'
+  | 'buddha_purnima'
+  | 'shani_jayanti'
+  | 'ganga_dussehra'
+  | 'nirjala_ekadashi'
+  | 'rath_yatra'
+  | 'devshayani_ekadashi'
+  | 'hariyali_teej'
+  | 'kajari_teej'
+  | 'rishi_panchami'
+  | 'radha_ashtami'
+  | 'sharad_purnima'
+  | 'ahoi_ashtami'
+  | 'narak_chaturdashi'
+  | 'dev_uthani_ekadashi'
+  | 'tulsi_vivah'
+  | 'vivah_panchami'
+  | 'gita_jayanti';
+
+/** Big festivals, fasts and puja days, divine birthdays. */
+export type FestivalCategory = 'major' | 'vrat' | 'jayanti';
+export const FESTIVAL_CATEGORIES: FestivalCategory[] = ['major', 'vrat', 'jayanti'];
 
 export type Observance = {
   key: ObservanceKey;
@@ -753,6 +781,13 @@ export type Observance = {
    * are also festivals (Makar Sankranti, Maha Shivratri).
    */
   festival?: FestivalId | null;
+  /** The festival's category (null when `festival` is). */
+  festival_category?: FestivalCategory | null;
+  /**
+   * The reminder preference that notifies about this day; null for a festival
+   * that is listed but never notifies. Absent from an older API: use `key`.
+   */
+  remind_key?: ObservanceKey | null;
 };
 
 /** Where a panchang is computed: civil dates, sunrise and tithi are local to this place. */

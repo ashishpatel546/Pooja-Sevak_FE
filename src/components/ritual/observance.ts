@@ -114,6 +114,11 @@ export function signedInHref(path: string, signedIn: boolean): string {
   return signedIn ? path : `/login?next=${encodeURIComponent(path)}`;
 }
 
+/** The reminder preference that notifies about `o`, or null if none does. */
+export function remindKeyOf(o: Pick<Observance, 'key' | 'remind_key'>): ObservanceKey | null {
+  return o.remind_key === undefined ? o.key : o.remind_key;
+}
+
 export function remindHref(key: ObservanceKey): string {
   return `/reminders?tab=preferences&remind=${key}`;
 }

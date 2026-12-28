@@ -1,10 +1,11 @@
 'use client';
 
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { BellPlus } from 'lucide-react';
+import { BellPlus, CalendarSearch } from 'lucide-react';
 import { useFormat } from '@/i18n';
 import { useAuth } from '@/lib/auth-context';
-import type { Observance } from '@/lib/types';
+import { FESTIVAL_CATEGORIES, type FestivalCategory, type Observance } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { observanceBookingDay, pujaHrefFor } from '@/lib/booking-date';
 import { dateKeyIn } from '@/lib/format';
@@ -17,6 +18,7 @@ import {
   occasionOf,
   pujaName,
   remindHref,
+  remindKeyOf,
   signedInHref,
   type PujaNames,
 } from './observance';
@@ -61,11 +63,12 @@ function PujaLinks({
 
 /** The next festival, given the room of a twilight card. */
 function NextFestival({ o, pujaNames, tz }: { o: Observance; pujaNames?: PujaNames; tz?: string }) {
-  const { t, locale, lunarLine, text } = usePanchangText();
+  const { t, locale, lunarLine, text, typeName } = usePanchangText();
   const { user } = useAuth();
   const when = useWhen(tz)(o);
   const name = text(o, 'name');
   const lunar = lunarLine(o);
+  const remindKey = remindKeyOf(o);
 
   return (
     <article aria-labelledby="next-festival" className="sandhya stars relative overflow-hidden rounded-3xl p-6 sm:p-8">
@@ -97,16 +100,22 @@ function NextFestival({ o, pujaNames, tz }: { o: Observance; pujaNames?: PujaNam
             <PujaLinks o={o} pujaNames={pujaNames} tz={tz} onDark />
           </div>
         </div>
-        <Button
-          size="lg"
-          className="bg-diya text-[#2a1208] hover:bg-[#ebb253] md:self-end"
-          render={<Link href={signedInHref(remindHref('festival'), !!user)} />}
-          nativeButton={false}
-          aria-label={t('festivals.remindAria', { name })}
-        >
-          <BellPlus aria-hidden="true" />
-          {t('list.remind')}
-        </Button>
+        {remindKey && (
+          <Button
+            size="lg"
+            className="bg-diya text-[#2a1208] hover:bg-[#ebb253] md:self-end"
+            render={<Link href={signedInHref(remindHref(remindKey), !!user)} />}
+            nativeButton={false}
+            aria-label={
+              remindKey === 'festival'
+                ? t('festivals.remindAria', { name })
+                : t('list.remindAria', { name: typeName(remindKey) })
+            }
+          >
+            <BellPlus aria-hidden="true" />
+            {t('list.remind')}
+          </Button>
+        )}
       </div>
     </article>
   );
@@ -172,44 +181,86 @@ export function FestivalCard({
 }
 
 /**
- * The festivals of the year ahead (the /panchang Festivals tab): the next one
- * featured, then the rest by month.
+ * Festivals by month with category filters (the /panchang Festivals tab). With
+ * `feature`, the first one shown gets the room of a twilight card.
  */
 export function FestivalCalendar({
   items,
   pujaNames,
   tz,
+  feature = true,
 }: {
   items: Observance[];
   pujaNames?: PujaNames;
   tz?: string;
+  feature?: boolean;
 }) {
   const f = useFormat();
-  const [next, ...rest] = items;
-  const groups = groupByMonth(rest);
+  const { t } = usePanchangText();
+  const [filter, setFilter] = useState<FestivalCategory | 'all'>('all');
+  const present = useMemo(
+    () => FESTIVAL_CATEGORIES.filter((c) => items.some((o) => o.festival_category === c)),
+    [items],
+  );
+  const shown = filter === 'all' ? items : items.filter((o) => o.festival_category === filter);
+  const next = feature ? shown[0] : undefined;
+  const groups = groupByMonth(feature ? shown.slice(1) : shown);
 
   return (
-    <div className="grid grid-cols-1 gap-10">
-      {next && <NextFestival o={next} pujaNames={pujaNames} tz={tz} />}
-      {groups.map((g) => (
-        <section key={g.month} aria-labelledby={`fm-${g.month}`} className="min-w-0">
-          <h3 id={`fm-${g.month}`} className="border-b pb-2 text-2xl" suppressHydrationWarning>
-            {f.dateKey(`${g.month}-15`, {
-              weekday: undefined,
-              day: undefined,
-              month: 'long',
-              year: 'numeric',
-            })}
-          </h3>
-          <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {g.items.map((o) => (
-              <li key={observanceId(o)} className="min-w-0">
-                <FestivalCard o={o} pujaNames={pujaNames} tz={tz} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+    <div>
+      {present.length > 1 && (
+        <div role="group" aria-label={t('festivals.filterLabel')} className="mb-8 flex flex-wrap gap-2">
+          {(['all', ...present] as const).map((c) => {
+            const active = filter === c;
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(c)}
+                className={cn(
+                  'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                  active
+                    ? 'border-sandhya bg-sandhya text-[#fbe3b6] dark:border-diya dark:bg-diya dark:text-[#1a1208]'
+                    : 'bg-card hover:border-primary/40 hover:bg-accent/40',
+                )}
+              >
+                {c === 'all' ? t('list.all') : t(`festivals.category.${c}`)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {shown.length === 0 ? (
+        <div className="flex items-start gap-3 rounded-xl border border-dashed p-5 text-muted-foreground">
+          <CalendarSearch className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+          <p>{t('festivals.noneOfType')}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-10" aria-live="polite">
+          {next && <NextFestival o={next} pujaNames={pujaNames} tz={tz} />}
+          {groups.map((g) => (
+            <section key={g.month} aria-labelledby={`fm-${g.month}`} className="min-w-0">
+              <h3 id={`fm-${g.month}`} className="border-b pb-2 text-2xl" suppressHydrationWarning>
+                {f.dateKey(`${g.month}-15`, {
+                  weekday: undefined,
+                  day: undefined,
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </h3>
+              <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {g.items.map((o) => (
+                  <li key={observanceId(o)} className="min-w-0">
+                    <FestivalCard o={o} pujaNames={pujaNames} tz={tz} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

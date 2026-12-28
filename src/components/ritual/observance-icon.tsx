@@ -1,16 +1,19 @@
 import {
   BookOpen,
+  Axe,
   Crown,
   Feather,
   Flame,
   Flower2,
   Gem,
   HeartHandshake,
+  Leaf,
   MoonStar,
   Palette,
   Sun,
   Swords,
   TreeDeciduous,
+  Waves,
   type LucideIcon,
 } from 'lucide-react';
 import type { FestivalId, ObservanceKey } from '@/lib/types';
@@ -37,6 +40,18 @@ const FESTIVAL_GLYPH: Partial<Record<FestivalId, LucideIcon | 'diya'>> = {
   karwa_chauth: MoonStar,
   dhanteras: 'diya',
   diwali: 'diya',
+  narak_chaturdashi: 'diya',
+  ratha_saptami: Sun,
+  sakat_chauth: MoonStar,
+  kajari_teej: MoonStar,
+  sharad_purnima: MoonStar,
+  gita_jayanti: BookOpen,
+  rath_yatra: Crown,
+  parshuram_jayanti: Axe,
+  ganga_dussehra: Waves,
+  hariyali_teej: Leaf,
+  tulsi_vivah: Leaf,
+  vivah_panchami: HeartHandshake,
 };
 
 /**
