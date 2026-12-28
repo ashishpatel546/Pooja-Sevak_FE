@@ -120,7 +120,16 @@ const panchang: Record<keyof typeof en, string> = {
 
   'festivals.title': 'आने वाले वर्ष के त्योहार',
   'festivals.intro':
-    'दीपावली, होली, नवरात्रि, जन्माष्टमी और अगले बारह महीनों के अन्य बड़े पर्व — {place} के पंचांग के अनुसार तिथियों के साथ।',
+    'दीपावली, होली, नवरात्रि, जन्माष्टमी और अगले बारह महीनों के सभी पर्व, व्रत और जयंतियाँ — {place} के पंचांग के अनुसार तिथियों के साथ।',
+  'festivals.yearTitle': '{year} के त्योहार',
+  'festivals.yearIntro': '{year} के सभी पर्व, व्रत और जयंतियाँ — {place} के पंचांग के अनुसार तिथियों के साथ।',
+  'festivals.rangeLabel': 'कौन-से महीने दिखाएँ',
+  'festivals.ahead': 'अगले 12 महीने',
+  'festivals.filterLabel': 'त्योहार का प्रकार',
+  'festivals.category.major': 'प्रमुख त्योहार',
+  'festivals.category.vrat': 'व्रत और पूजा',
+  'festivals.category.jayanti': 'जयंती',
+  'festivals.noneOfType': 'इन महीनों में इस प्रकार का कोई त्योहार नहीं है।',
   'festivals.next': 'अगला त्योहार',
   'festivals.empty': 'अगले बारह महीनों में कोई त्योहार नहीं मिला।',
   'festivals.unavailable': 'त्योहारों की सूची अभी नहीं खुल सकी। थोड़ी देर बाद पेज फिर से खोलें।',

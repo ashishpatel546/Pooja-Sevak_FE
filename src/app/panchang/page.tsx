@@ -13,7 +13,7 @@ import { placeName } from '@/lib/place';
 import { cn } from '@/lib/utils';
 import { activePitruPaksha, parsePanchangView, pujaNamesFrom } from '@/components/ritual/observance';
 import { FestivalCalendar } from '@/components/ritual/festival-calendar';
-import { fetchCatalog, loadPanchang } from '@/components/ritual/panchang-server';
+import { fetchCatalog, loadPanchang, todayKey } from '@/components/ritual/panchang-server';
 import { PanchangViews } from '@/components/ritual/panchang-views';
 import { PlaceSync } from '@/components/ritual/place-control';
 import { PanchangToday } from '@/components/ritual/panchang-today';
@@ -35,10 +35,25 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 /** Festivals are sparse, so their tab looks a year ahead. */
 const FESTIVAL_DAYS = 366;
 
+/** `?fy=` → a whole calendar year of festivals: this year or the next (else null). */
+function festivalYear(raw: unknown): number | null {
+  const now = Number(todayKey().slice(0, 4));
+  const year = typeof raw === 'string' && /^\d{4}$/.test(raw) ? Number(raw) : NaN;
+  return year === now || year === now + 1 ? year : null;
+}
+
+const yearDays = (y: number) => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365);
+
 export default async function PanchangPage({ searchParams }: Props) {
   const query = await searchParams;
+  const fy = festivalYear(query.fy);
+  const thisYear = Number(todayKey().slice(0, 4));
   const [{ requested, place, today, date, day, upcoming, festivals }, catalog, t, locale, tt, ts] = await Promise.all([
-    loadPanchang(90, { festivalDays: FESTIVAL_DAYS, date: typeof query.date === 'string' ? query.date : null }),
+    loadPanchang(90, {
+      festivalDays: fy ? yearDays(fy) : FESTIVAL_DAYS,
+      festivalFrom: fy ? `${fy}-01-01` : undefined,
+      date: typeof query.date === 'string' ? query.date : null,
+    }),
     fetchCatalog(),
     getT('panchang'),
     getLocale(),
@@ -93,16 +108,44 @@ export default async function PanchangPage({ searchParams }: Props) {
             festivals={
               <>
                 <div className="max-w-2xl">
-                  <h2 className={h2}>{t('festivals.title')}</h2>
-                  <p className="mt-2 text-muted-foreground">{t('festivals.intro', { place: placeLabel })}</p>
+                  <h2 className={h2}>{fy ? t('festivals.yearTitle', { year: fy }) : t('festivals.title')}</h2>
+                  <p className="mt-2 text-muted-foreground">
+                    {fy
+                      ? t('festivals.yearIntro', { year: fy, place: placeLabel })
+                      : t('festivals.intro', { place: placeLabel })}
+                  </p>
                 </div>
-                <div className="mt-8">
+                <nav aria-label={t('festivals.rangeLabel')} className="mt-6 flex flex-wrap gap-2">
+                  {[null, thisYear, thisYear + 1].map((y) => (
+                    <Link
+                      key={y ?? 'ahead'}
+                      href={y ? `/panchang?view=festivals&fy=${y}` : '/panchang?view=festivals'}
+                      scroll={false}
+                      aria-current={fy === y ? 'page' : undefined}
+                      className={cn(
+                        'inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                        fy === y
+                          ? 'border-primary bg-primary/10 text-primary'
+                          : 'bg-card hover:border-primary/40 hover:bg-accent/40',
+                      )}
+                    >
+                      {y ?? t('festivals.ahead')}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-6">
                   {festivals === null ? (
                     <Unavailable text={t('festivals.unavailable')} />
                   ) : festivals.length === 0 ? (
                     <p className="text-muted-foreground">{t('festivals.empty')}</p>
                   ) : (
-                    <FestivalCalendar items={festivals} pujaNames={pujaNames} tz={place.tz} />
+                    <FestivalCalendar
+                      key={fy ?? 'ahead'}
+                      items={festivals}
+                      pujaNames={pujaNames}
+                      tz={place.tz}
+                      feature={!fy}
+                    />
                   )}
                 </div>
               </>

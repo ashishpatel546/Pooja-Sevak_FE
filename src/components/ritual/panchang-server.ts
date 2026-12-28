@@ -71,7 +71,7 @@ export type PanchangView = {
   date: string;
   day: PanchangDay | null;
   upcoming: Observance[] | null;
-  /** Festivals over the next `festivalDays` (null when not asked for or unavailable). */
+  /** Festivals over `festivalDays` from `festivalFrom` (null when not asked for or unavailable). */
   festivals: Observance[] | null;
   /** Every day of the current month (null when not asked for or unavailable). */
   month: PanchangMonth | null;
@@ -80,6 +80,8 @@ export type PanchangView = {
 export type LoadPanchangOptions = {
   /** Also load festivals over this many days. */
   festivalDays?: number;
+  /** First day (YYYY-MM-DD) of the festival range; default today. */
+  festivalFrom?: string;
   /** Also load every day of the current month (calendar grid). */
   month?: boolean;
   /** Show this day (YYYY-MM-DD) instead of today; ignored when invalid. */
@@ -100,7 +102,7 @@ export async function loadPanchang(days: number, opts: LoadPanchangOptions = {})
     const [day, upcoming, festivals, month] = await Promise.all([
       fetchPanchangDay(date, place),
       fetchUpcoming(days, today, place),
-      opts.festivalDays ? fetchUpcoming(opts.festivalDays, today, place, ['festival']) : null,
+      opts.festivalDays ? fetchUpcoming(opts.festivalDays, opts.festivalFrom ?? today, place, ['festival']) : null,
       opts.month ? fetchPanchangMonth(today.slice(0, 7), place) : null,
     ]);
     return { place, today, date, day, upcoming, festivals, month };

@@ -19,6 +19,7 @@ import {
   occasionOf,
   pujaName,
   remindHref,
+  remindKeyOf,
   signedInHref,
   type PujaNames,
 } from './observance';
@@ -69,6 +70,7 @@ export function ObservanceRow({
   const Heading = headingLevel;
   const name = text(o, 'name') || typeName(o.key);
   const lunar = lunarLine({ ...o, tithi: o.tithi });
+  const remindKey = remindKeyOf(o);
   const day = f.dateKey(o.date, { weekday: undefined, day: 'numeric', month: undefined, year: undefined });
   const weekday = f.dateKey(o.date, { weekday: 'short', day: undefined, month: undefined, year: undefined });
   const isToday = days.until(o.date) <= 0;
@@ -123,15 +125,15 @@ export function ObservanceRow({
         )}
       </div>
 
-      {!compact && (
+      {!compact && remindKey && (
         <div className="col-start-2 sm:col-start-3 sm:row-start-1 sm:self-center">
           <Button
             variant="outline"
             size="lg"
             className="w-full sm:w-auto"
-            render={<Link href={signedInHref(remindHref(o.key), !!user)} />}
+            render={<Link href={signedInHref(remindHref(remindKey), !!user)} />}
             nativeButton={false}
-            aria-label={t('list.remindAria', { name })}
+            aria-label={t('list.remindAria', { name: remindKey === 'festival' ? name : typeName(remindKey) })}
           >
             <BellPlus aria-hidden="true" />
             {t('list.remind')}

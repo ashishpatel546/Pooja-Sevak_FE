@@ -118,7 +118,16 @@ const panchang = {
 
   'festivals.title': 'Festivals in the year ahead',
   'festivals.intro':
-    'Diwali, Holi, Navratri, Janmashtami and the other great festivals of the next twelve months, dated by the panchang for {place}.',
+    'Diwali, Holi, Navratri, Janmashtami and every festival, vrat and jayanti of the next twelve months, dated by the panchang for {place}.',
+  'festivals.yearTitle': 'Festivals of {year}',
+  'festivals.yearIntro': 'Every festival, vrat and jayanti of {year}, dated by the panchang for {place}.',
+  'festivals.rangeLabel': 'Which months to show',
+  'festivals.ahead': 'Next 12 months',
+  'festivals.filterLabel': 'Type of festival',
+  'festivals.category.major': 'Major festivals',
+  'festivals.category.vrat': 'Vrat & puja',
+  'festivals.category.jayanti': 'Jayanti',
+  'festivals.noneOfType': 'No festival of this type falls in these months.',
   'festivals.next': 'Next festival',
   'festivals.empty': 'No festivals were found in the next twelve months.',
   'festivals.unavailable': 'The festival calendar could not be loaded just now. Please open the page again in a little while.',
