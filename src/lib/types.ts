@@ -706,66 +706,68 @@ export type ObservanceKey =
   | 'sarva_pitru_amavasya';
 
 /** Festivals the panchang computes (backend: panchang/engine/festivals.ts). */
-export type FestivalId =
-  | 'makar_sankranti'
-  | 'vasant_panchami'
-  | 'maha_shivratri'
-  | 'holika_dahan'
-  | 'holi'
-  | 'chaitra_navratri'
-  | 'gudi_padwa'
-  | 'ram_navami'
-  | 'hanuman_jayanti'
-  | 'akshaya_tritiya'
-  | 'vat_savitri'
-  | 'guru_purnima'
-  | 'nag_panchami'
-  | 'raksha_bandhan'
-  | 'janmashtami'
-  | 'hartalika_teej'
-  | 'ganesh_chaturthi'
-  | 'anant_chaturdashi'
-  | 'sharad_navratri'
-  | 'durga_ashtami'
-  | 'dussehra'
-  | 'karwa_chauth'
-  | 'dhanteras'
-  | 'diwali'
-  | 'govardhan_puja'
-  | 'bhai_dooj'
-  | 'chhath_puja'
-  | 'sakat_chauth'
-  | 'mauni_amavasya'
-  | 'ratha_saptami'
-  | 'sheetala_ashtami'
-  | 'parshuram_jayanti'
-  | 'sita_navami'
-  | 'narasimha_jayanti'
-  | 'buddha_purnima'
-  | 'shani_jayanti'
-  | 'ganga_dussehra'
-  | 'nirjala_ekadashi'
-  | 'rath_yatra'
-  | 'devshayani_ekadashi'
-  | 'hariyali_teej'
-  | 'kajari_teej'
-  | 'rishi_panchami'
-  | 'radha_ashtami'
-  | 'sharad_purnima'
-  | 'ahoi_ashtami'
-  | 'narak_chaturdashi'
-  | 'dev_uthani_ekadashi'
-  | 'tulsi_vivah'
-  | 'vivah_panchami'
-  | 'gita_jayanti'
-  | 'lohri'
-  | 'pongal'
-  | 'vaisakhi'
-  | 'vishwakarma_puja'
-  | 'onam'
-  | 'mahavir_jayanti'
-  | 'rang_panchami'
-  | 'dev_deepawali';
+export const FESTIVAL_IDS = [
+  'makar_sankranti',
+  'vasant_panchami',
+  'maha_shivratri',
+  'holika_dahan',
+  'holi',
+  'chaitra_navratri',
+  'gudi_padwa',
+  'ram_navami',
+  'hanuman_jayanti',
+  'akshaya_tritiya',
+  'vat_savitri',
+  'guru_purnima',
+  'nag_panchami',
+  'raksha_bandhan',
+  'janmashtami',
+  'hartalika_teej',
+  'ganesh_chaturthi',
+  'anant_chaturdashi',
+  'sharad_navratri',
+  'durga_ashtami',
+  'dussehra',
+  'karwa_chauth',
+  'dhanteras',
+  'diwali',
+  'govardhan_puja',
+  'bhai_dooj',
+  'chhath_puja',
+  'sakat_chauth',
+  'mauni_amavasya',
+  'ratha_saptami',
+  'sheetala_ashtami',
+  'parshuram_jayanti',
+  'sita_navami',
+  'narasimha_jayanti',
+  'buddha_purnima',
+  'shani_jayanti',
+  'ganga_dussehra',
+  'nirjala_ekadashi',
+  'rath_yatra',
+  'devshayani_ekadashi',
+  'hariyali_teej',
+  'kajari_teej',
+  'rishi_panchami',
+  'radha_ashtami',
+  'sharad_purnima',
+  'ahoi_ashtami',
+  'narak_chaturdashi',
+  'dev_uthani_ekadashi',
+  'tulsi_vivah',
+  'vivah_panchami',
+  'gita_jayanti',
+  'lohri',
+  'pongal',
+  'vaisakhi',
+  'vishwakarma_puja',
+  'onam',
+  'mahavir_jayanti',
+  'rang_panchami',
+  'dev_deepawali',
+] as const;
+export type FestivalId = (typeof FESTIVAL_IDS)[number];
 
 /** Big festivals, fasts and puja days, divine birthdays. */
 export type FestivalCategory = 'major' | 'vrat' | 'jayanti';
@@ -796,7 +798,23 @@ export type Observance = {
    * that is listed but never notifies. Absent from an older API: use `key`.
    */
   remind_key?: ObservanceKey | null;
+  /** Festivals: the puja window their rule looks at; null when the whole day counts. */
+  muhurat?: FestivalMuhurat | null;
 };
+
+export type FestivalMuhuratKind =
+  | 'purvahna'
+  | 'madhyahna'
+  | 'aparahna'
+  | 'pradosh'
+  | 'nishita'
+  | 'moonrise'
+  | 'sunset'
+  | 'sankranti'
+  | 'ghatasthapana';
+
+/** ISO instants; start === end for a moment (moonrise, sunset, the sankranti). */
+export type FestivalMuhurat = { kind: FestivalMuhuratKind; start: string; end: string };
 
 /** Where a panchang is computed: civil dates, sunrise and tithi are local to this place. */
 export type PanchangPlace = {
