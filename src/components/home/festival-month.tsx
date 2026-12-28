@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { festivalHref } from '@/lib/festivals';
 import { ObservanceIcon } from '@/components/ritual/observance-icon';
 import { observanceId } from '@/components/ritual/observance';
+import { FestivalMoreLink } from '@/components/ritual/festival-more-link';
 import { useDays } from '@/components/ritual/use-days';
 import { usePanchangText } from '@/components/ritual/use-panchang-text';
 
@@ -173,26 +174,29 @@ export function FestivalMonth({
                     </>
                   );
                   return (
-                    <li key={observanceId(o)}>
+                    <li key={observanceId(o)} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
                       {inMonth ? (
                         <button
                           type="button"
                           onClick={() => pin(o.date)}
                           onMouseEnter={() => setHovered(o.date)}
                           onMouseLeave={() => setHovered(null)}
-                          className="flex min-h-10 w-full items-center gap-3 rounded-md text-left transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                          className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-md text-left transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           {row}
                         </button>
                       ) : o.festival ? (
                         <Link
                           href={festivalHref(o.festival)}
-                          className="flex min-h-10 items-center gap-3 rounded-md transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                          className="flex min-h-10 min-w-0 flex-1 items-center gap-3 rounded-md transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                         >
                           {row}
                         </Link>
                       ) : (
-                        <div className="flex min-h-10 items-center gap-3">{row}</div>
+                        <div className="flex min-h-10 min-w-0 flex-1 items-center gap-3">{row}</div>
+                      )}
+                      {o.festival && (
+                        <FestivalMoreLink festival={o.festival} name={text(o, 'name')} className="min-h-9 px-3 text-xs" />
                       )}
                     </li>
                   );
@@ -380,20 +384,39 @@ function DayPanchang({ day, today, place }: { day: PanchangMonthDay; today: stri
 
       {day.observances.length > 0 ? (
         <ul className="mt-3 flex flex-wrap gap-2">
-          {day.observances.map((o) => (
-            <li
-              key={observanceId(o)}
-              className={cn(
-                'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1',
-                o.festival
-                  ? 'bg-chandan font-medium text-foreground ring-sindoor/40 dark:bg-kumkum/15 dark:ring-kumkum/40'
-                  : 'bg-background text-foreground ring-diya/40',
-              )}
-            >
-              <ObservanceIcon observanceKey={o.key} festival={o.festival} size="xs" className="-ml-2" />
-              {text(o, 'name')}
-            </li>
-          ))}
+          {day.observances.map((o) => {
+            const chip = cn(
+              'inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 text-sm ring-1',
+              o.festival
+                ? 'bg-chandan font-medium text-foreground ring-sindoor/40 dark:bg-kumkum/15 dark:ring-kumkum/40'
+                : 'bg-background text-foreground ring-diya/40',
+            );
+            const body = (
+              <>
+                <ObservanceIcon observanceKey={o.key} festival={o.festival} size="xs" className="-ml-2" />
+                {text(o, 'name')}
+              </>
+            );
+            return (
+              <li key={observanceId(o)}>
+                {o.festival ? (
+                  <Link
+                    href={festivalHref(o.festival)}
+                    aria-label={tp('festivals.moreAria', { name: text(o, 'name') })}
+                    className={cn(
+                      chip,
+                      'group transition-colors hover:bg-primary hover:text-primary-foreground hover:ring-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                    )}
+                  >
+                    {body}
+                    <ArrowRight className="nudge-arrow size-3.5 shrink-0" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <span className={chip}>{body}</span>
+                )}
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">{t('festivals.quietDay')}</p>

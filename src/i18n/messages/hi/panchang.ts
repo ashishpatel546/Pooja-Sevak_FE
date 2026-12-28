@@ -168,6 +168,8 @@ const panchang: Record<keyof typeof en, string> = {
   'fhub.h1': 'हिंदू त्योहार और व्रत',
   'fhub.intro': 'वर्ष के सभी पर्व, व्रत और जयंतियाँ — {place} के पंचांग के अनुसार। किसी भी त्योहार को खोलकर उसका मुहूर्त, तिथि का समय और पूजा देखें।',
   'festivals.next': 'अगला त्योहार',
+  'festivals.more': 'कथा और मुहूर्त',
+  'festivals.moreAria': '{name} की कथा और मुहूर्त',
   'festivals.empty': 'अगले बारह महीनों में कोई त्योहार नहीं मिला।',
   'festivals.unavailable': 'त्योहारों की सूची अभी नहीं खुल सकी। थोड़ी देर बाद पेज फिर से खोलें।',
   'festivals.remindAria': '{name} और अन्य त्योहारों से पहले मुझे याद दिलाएँ',

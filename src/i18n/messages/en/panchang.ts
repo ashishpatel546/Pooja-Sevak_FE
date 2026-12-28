@@ -166,6 +166,8 @@ const panchang = {
   'fhub.h1': 'Hindu festivals and vrats',
   'fhub.intro': 'Every festival, vrat and jayanti of the year, dated by the panchang for {place}. Open a festival for its muhurat, tithi timings and pujas.',
   'festivals.next': 'Next festival',
+  'festivals.more': 'Story & muhurat',
+  'festivals.moreAria': 'Story & muhurat of {name}',
   'festivals.empty': 'No festivals were found in the next twelve months.',
   'festivals.unavailable': 'The festival calendar could not be loaded just now. Please open the page again in a little while.',
   'festivals.remindAria': 'Remind me before {name} and the other festivals',
