@@ -153,6 +153,8 @@ const panchang: Record<keyof typeof en, string> = {
   'fpage.nakshatra': 'नक्षत्र (सूर्योदय पर)',
   'fpage.range': '{start} से {end} तक',
   'fpage.datesTitle': '{name} की तिथियाँ',
+  'fpage.storyTitle': '{name} की कथा',
+  'fpage.customsTitle': 'कैसे मनाया जाता है',
   'fpage.pujasTitle': '{name} की पूजा',
   'fpage.pujasText': 'इस दिन के लिए सत्यापित पंडित जी बुक करें — घर पर या ऑनलाइन।',
   'fpage.pujasNone': 'इस दिन किसी भी पूजा के लिए सत्यापित पंडित जी बुक करें — घर पर या ऑनलाइन।',

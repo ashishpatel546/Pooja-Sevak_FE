@@ -151,6 +151,8 @@ const panchang = {
   'fpage.nakshatra': 'Nakshatra (at sunrise)',
   'fpage.range': '{start} to {end}',
   'fpage.datesTitle': '{name} dates',
+  'fpage.storyTitle': 'The story of {name}',
+  'fpage.customsTitle': 'How it is kept',
   'fpage.pujasTitle': 'Pujas for {name}',
   'fpage.pujasText': 'Book a verified pandit ji for the day — at home or online.',
   'fpage.pujasNone': 'Book a verified pandit ji for any puja on this day — at home or online.',
