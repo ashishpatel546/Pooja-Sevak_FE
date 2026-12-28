@@ -5,6 +5,8 @@ import { absoluteUrl, withLang } from '@/lib/seo/site';
 import { fetchBusinessProfile } from '@/lib/business-profile';
 import { kindRoute, MUHURAT_KINDS } from '@/lib/muhurat';
 import { RASHIS } from '@/lib/rashifal';
+import { festivalHref } from '@/lib/festivals';
+import { FESTIVAL_IDS } from '@/lib/types';
 
 // Regenerate hourly so new pujas and pandits appear without a rebuild.
 export const revalidate = 3600;
@@ -72,6 +74,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized('/', { lastModified: now, changeFrequency: 'daily', priority: 1 }),
     ...localized('/pujas', { lastModified: now, changeFrequency: 'weekly', priority: 0.9 }),
     ...localized('/panchang', { lastModified: now, changeFrequency: 'daily', priority: 0.8 }),
+    ...localized('/festivals', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 }),
+    ...FESTIVAL_IDS.flatMap((id) =>
+      localized(festivalHref(id), { lastModified: now, changeFrequency: 'weekly', priority: 0.7 }),
+    ),
     ...localized('/kundali', { lastModified: now, changeFrequency: 'monthly', priority: 0.8 }),
     ...localized('/kundali-milan', { lastModified: now, changeFrequency: 'monthly', priority: 0.8 }),
     ...localized('/muhurat', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 }),

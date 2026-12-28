@@ -30,6 +30,7 @@ type LinkKey =
   | 'link.browse'
   | 'link.online'
   | 'link.panchang'
+  | 'link.festivals'
   | 'link.rashifal'
   | 'link.kundali'
   | 'link.muhurat'
@@ -53,6 +54,7 @@ function linksFor(role: Role | undefined): NavLink[] {
     { href: '/browse', label: 'link.browse' },
     { href: '/online', label: 'link.online' },
     { href: '/panchang', label: 'link.panchang' },
+    { href: '/festivals', label: 'link.festivals' },
     { href: '/rashifal', label: 'link.rashifal' },
     { href: '/kundali', label: 'link.kundali' },
     { href: '/muhurat', label: 'link.muhurat' },

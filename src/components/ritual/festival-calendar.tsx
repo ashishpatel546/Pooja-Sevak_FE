@@ -7,6 +7,7 @@ import { useFormat } from '@/i18n';
 import { useAuth } from '@/lib/auth-context';
 import { FESTIVAL_CATEGORIES, type FestivalCategory, type Observance } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { festivalHref } from '@/lib/festivals';
 import { observanceBookingDay, pujaHrefFor } from '@/lib/booking-date';
 import { dateKeyIn } from '@/lib/format';
 import { IST_ZONE } from '@/lib/place';
@@ -81,7 +82,16 @@ function NextFestival({ o, pujaNames, tz }: { o: Observance; pujaNames?: PujaNam
               id="next-festival"
               className={cn('mt-1 text-3xl sm:text-4xl', locale === 'hi' ? 'leading-[1.3]' : 'leading-tight')}
             >
-              {name}
+              {o.festival ? (
+                <Link
+                  href={festivalHref(o.festival)}
+                  className="rounded underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {name}
+                </Link>
+              ) : (
+                name
+              )}
             </h3>
             <p className="mt-2" suppressHydrationWarning>
               <span className="font-semibold text-diya">{when.relative}</span>
@@ -162,7 +172,18 @@ export function FestivalCard({
         </div>
         <ObservanceIcon observanceKey={o.key} festival={o.festival} tithi={o.tithi} />
       </div>
-      <Heading className="mt-4 font-sans text-lg leading-snug font-semibold text-foreground">{text(o, 'name')}</Heading>
+      <Heading className="mt-4 font-sans text-lg leading-snug font-semibold text-foreground">
+        {o.festival ? (
+          <Link
+            href={festivalHref(o.festival)}
+            className="rounded underline-offset-4 hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            {text(o, 'name')}
+          </Link>
+        ) : (
+          text(o, 'name')
+        )}
+      </Heading>
       <p className="text-sm text-muted-foreground" suppressHydrationWarning>
         <span className="font-medium text-sindoor">{when.relative}</span>
         <span aria-hidden="true"> · </span>

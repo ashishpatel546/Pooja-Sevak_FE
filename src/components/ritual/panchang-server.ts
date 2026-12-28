@@ -4,7 +4,8 @@ import { serverApiBase } from '@/lib/api';
 import { dateKeyIn } from '@/lib/format';
 import { isPanchangDate } from '@/lib/panchang-date';
 import { DEFAULT_PLACE, parsePlaceCookie, PLACE_COOKIE, placeQuery, samePlace, type Place } from '@/lib/place';
-import type { Observance, ObservanceKey, PanchangDay, PanchangMonth, ServiceDefinition } from '@/lib/types';
+import { yearDays } from '@/lib/festivals';
+import type { FestivalId, Observance, ObservanceKey, PanchangDay, PanchangMonth, ServiceDefinition } from '@/lib/types';
 
 // Public data, cached for an hour. Each call fails soft (null) so pages can
 // hide or replace the section when the API is unreachable.
@@ -118,4 +119,45 @@ export async function loadPanchang(days: number, opts: LoadPanchangOptions = {})
 export async function fetchCatalog() {
   const list = await getJson<ServiceDefinition[]>('/service-definitions');
   return Array.isArray(list) ? list : null;
+}
+
+export type FestivalView = {
+  requested: Place;
+  place: Place;
+  /** Today's date key in place.tz. */
+  today: string;
+  /** This festival's dates this year and next. */
+  occurrences: Observance[];
+  /** The next (or current, for a range) occurrence. */
+  next: Observance | null;
+  /** The panchang of `next`'s day: tithi times, sunrise, nakshatra. */
+  day: PanchangDay | null;
+  /** The festivals after today (any), for "coming up next". */
+  ahead: Observance[];
+};
+
+/**
+ * One festival for the visitor's place: its dates this year and next, the day
+ * panchang of the next one, and the festivals coming up. Null when the API
+ * cannot answer even for the default place.
+ */
+export async function loadFestival(id: FestivalId): Promise<FestivalView | null> {
+  const requested = await getPlace();
+  const load = async (place: Place): Promise<FestivalView | null> => {
+    const today = todayKey(place.tz);
+    const year = Number(today.slice(0, 4));
+    const [thisYear, nextYear] = await Promise.all(
+      [year, year + 1].map((y) => fetchUpcoming(yearDays(y), `${y}-01-01`, place, ['festival'])),
+    );
+    if (!thisYear && !nextYear) return null;
+    const all = [...(thisYear ?? []), ...(nextYear ?? [])];
+    const occurrences = all.filter((o) => o.festival === id);
+    const next = occurrences.find((o) => (o.end_date ?? o.date) >= today) ?? null;
+    const day = next ? await fetchPanchangDay(next.date, place) : null;
+    const ahead = all.filter((o) => o.festival && o.festival !== id && o.date >= today);
+    return { requested, place, today, occurrences, next, day, ahead };
+  };
+  const view = await load(requested);
+  if (view || samePlace(requested, DEFAULT_PLACE)) return view;
+  return load(DEFAULT_PLACE);
 }

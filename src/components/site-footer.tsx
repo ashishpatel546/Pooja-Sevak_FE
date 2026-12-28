@@ -26,6 +26,7 @@ export async function SiteFooter() {
             ['/browse', t('footer.pandits')],
             ['/online', t('footer.online')],
             ['/panchang', t('footer.panchang')],
+            ['/festivals', t('footer.festivals')],
             ['/rashifal', t('footer.rashifal')],
             ['/kundali', t('footer.kundali')],
             ['/kundali-milan', tt('footer.milan')],

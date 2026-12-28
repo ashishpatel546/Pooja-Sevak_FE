@@ -8,6 +8,7 @@ import { formatTimeIn } from '@/lib/format';
 import type { Place } from '@/lib/place';
 import type { Observance, ObservanceKey, PanchangMonth, PanchangMonthDay } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { festivalHref } from '@/lib/festivals';
 import { ObservanceIcon } from '@/components/ritual/observance-icon';
 import { observanceId } from '@/components/ritual/observance';
 import { useDays } from '@/components/ritual/use-days';
@@ -115,7 +116,7 @@ export function FestivalMonth({
           <p className="mt-1 text-muted-foreground">{t('festivals.lead', { place: placeLabel })}</p>
         </div>
         <Link
-          href="/panchang?view=festivals#sacred-days"
+          href="/festivals"
           className="group inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-lg font-semibold text-primary underline-offset-4 hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:self-auto"
         >
           {t('festivals.explore')}
@@ -183,6 +184,13 @@ export function FestivalMonth({
                         >
                           {row}
                         </button>
+                      ) : o.festival ? (
+                        <Link
+                          href={festivalHref(o.festival)}
+                          className="flex min-h-10 items-center gap-3 rounded-md transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                        >
+                          {row}
+                        </Link>
                       ) : (
                         <div className="flex min-h-10 items-center gap-3">{row}</div>
                       )}
