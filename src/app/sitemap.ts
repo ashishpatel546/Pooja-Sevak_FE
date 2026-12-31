@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { LOCALES } from '@/i18n/config';
-import { fetchCatalogList, fetchListedPandits } from '@/lib/seo/data';
+import { fetchCatalogList, fetchDevotionalTexts, fetchListedPandits } from '@/lib/seo/data';
 import { absoluteUrl, withLang } from '@/lib/seo/site';
 import { fetchBusinessProfile } from '@/lib/business-profile';
 import { kindRoute, MUHURAT_KINDS } from '@/lib/muhurat';
@@ -41,6 +41,9 @@ const FALLBACK_SLUGS = [
   'navratri-puja',
   'karwa-chauth-puja',
   'chhath-puja',
+  'gayatri-havan',
+  'janmadivas-sanskar',
+  'vivah-divas-sanskar',
 ];
 
 const HREFLANG = { hi: 'hi-IN', en: 'en-IN' } as const;
@@ -60,10 +63,11 @@ function localized(path: string, entry: Entry): MetadataRoute.Sitemap {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   // Each lookup fails soft: the sitemap never errors because the API is down.
-  const [catalog, pandits, business] = await Promise.all([
+  const [catalog, pandits, business, texts] = await Promise.all([
     fetchCatalogList(),
     fetchListedPandits(),
     fetchBusinessProfile(),
+    fetchDevotionalTexts(),
   ]);
   const legalUpdated = new Date(`${business.legal_last_updated}T00:00:00Z`);
   const slugs = catalog
@@ -87,6 +91,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localized('/rashifal', { lastModified: now, changeFrequency: 'daily', priority: 0.8 }),
     ...RASHIS.flatMap((r) =>
       localized(`/rashifal/${r.slug}`, { lastModified: now, changeFrequency: 'daily', priority: 0.7 }),
+    ),
+    ...localized('/aarti-sangrah', { lastModified: now, changeFrequency: 'monthly', priority: 0.8 }),
+    ...(texts ?? []).flatMap((d) =>
+      localized(`/aarti-sangrah/${encodeURIComponent(d.slug)}`, { changeFrequency: 'yearly', priority: 0.7 }),
     ),
     ...localized('/online', { lastModified: now, changeFrequency: 'weekly', priority: 0.8 }),
     ...localized('/browse', { lastModified: now, changeFrequency: 'weekly', priority: 0.6 }),

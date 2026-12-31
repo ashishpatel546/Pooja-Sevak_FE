@@ -75,6 +75,20 @@ export function breadcrumbSchema(items: { name: string; path: string }[], locale
   };
 }
 
+/** ItemList of any site pages. */
+export function linkListSchema(items: { name: string; path: string }[], locale: Locale): Thing {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      url: absoluteUrl(withLang(it.path, locale)),
+    })),
+  };
+}
+
 /** ItemList of catalog pujas (for /pujas). */
 export function catalogListSchema(pujas: ServiceDefinition[], locale: Locale): Thing {
   return {

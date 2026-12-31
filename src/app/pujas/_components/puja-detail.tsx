@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { ArrowLeft, Check, Clock, IndianRupee, MapPin, SearchX, Sparkles, Video } from 'lucide-react';
+import { ArrowLeft, BookOpen, Clock, IndianRupee, MapPin, SearchX, Sparkles, Video } from 'lucide-react';
 import { pick, useFormat, useLocale, useT } from '@/i18n';
-import type { ServiceDefinition } from '@/lib/types';
+import type { SamagriItem, ServiceDefinition } from '@/lib/types';
 import { NO_BOOKING_DATE, withBookingDate, type BookingDate } from '@/lib/booking-date';
 import { Mandala } from '@/components/brand/mandala';
 import { EmptyState } from '@/components/common/empty-state';
 import { DiyaLoader } from '@/components/common/loading';
+import { StandardSamagri } from '@/components/common/standard-samagri';
 import { PageShell } from '@/components/common/page-header';
 import { PujaIcon, useCategoryLabel } from '@/components/common/puja-icon';
 import { Button } from '@/components/ui/button';
@@ -18,10 +19,16 @@ import { useApiQuery } from '@/components/customer/use-api';
 export function PujaDetail({
   initial,
   bookingDate = NO_BOOKING_DATE,
+  samagriItems,
+  children,
 }: {
   initial: ServiceDefinition | null;
   /** Validated on the server from ?date= / ?occasion=; carried on to the pandit lists. */
   bookingDate?: BookingDate;
+  /** Hindi names and the items common to every puja. */
+  samagriItems?: SamagriItem[] | null;
+  /** The step-by-step vidhi, rendered on the server. */
+  children?: React.ReactNode;
 }) {
   const { slug } = useParams<{ slug: string }>();
   const t = useT('catalog');
@@ -90,6 +97,15 @@ export function PujaDetail({
               {t('detail.offeredTo', { deity: puja.deity })}
             </p>
           )}
+          {children && (
+            <a
+              href="#vidhi"
+              className="mt-6 flex min-h-11 w-fit items-center gap-2 rounded-full border border-[#fbe3b6]/40 bg-white/10 px-5 font-medium text-[#fbe3b6] transition-colors hover:bg-white/20 focus-visible:ring-3 focus-visible:ring-[#fbe3b6]/50 focus-visible:outline-none"
+            >
+              <BookOpen className="size-4" aria-hidden="true" />
+              {t('vidhi.jump')}
+            </a>
+          )}
         </div>
       </section>
 
@@ -100,7 +116,7 @@ export function PujaDetail({
           className="mb-8"
         />
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-          <div className="grid gap-10">
+          <div className="grid min-w-0 content-start gap-10">
             {description && (
               <section aria-labelledby="about-h">
                 <h2 id="about-h" className="text-2xl">
@@ -123,16 +139,12 @@ export function PujaDetail({
                   {t('detail.samagri')}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">{t('detail.samagriHint')}</p>
-                <ul className="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                  {samagri.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5">
-                      <Check className="mt-1 size-4 shrink-0 text-tulsi" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-4">
+                  <StandardSamagri items={samagri} dictionary={samagriItems} />
+                </div>
               </section>
             )}
+            {children}
           </div>
 
           <aside aria-label={t('detail.bookAside')} className="lg:sticky lg:top-24 lg:self-start">

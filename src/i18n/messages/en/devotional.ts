@@ -1,0 +1,36 @@
+// English strings for the "devotional" namespace (Aarti Sangrah). Flat keys; {name} placeholders are interpolated.
+const devotional = {
+  'meta.title': 'Aarti Sangrah: Aartis, Chalisas and Stotras in Hindi',
+  'meta.description':
+    'Read Ganesh, Lakshmi, Durga, Shiv, Hanuman and Gayatri aarti, Hanuman Chalisa, Durga Chalisa, Hanuman Ashtak, Bajrang Baan and more, complete and free, in Hindi and in English letters.',
+  'text.metaTitle': '{name}: Full Lyrics',
+  'text.metaDescription': '{about} Read the full text in Hindi and in English letters.',
+  'breadcrumb': 'Aarti Sangrah',
+  'title': 'Aarti Sangrah',
+  'intro': 'Aartis, chalisas and stotras for your daily puja, complete and easy to read.',
+  'searchLabel': 'Search aartis, chalisas and stotras',
+  'searchPlaceholder': 'Search, e.g. Hanuman or Ganesh',
+  'clearSearch': 'Clear search',
+  'filterLabel': 'Filter by type',
+  'kind.all': 'All',
+  'kind.aarti': 'Aarti',
+  'kind.chalisa': 'Chalisa',
+  'kind.path': 'Stotras and paths',
+  'noMatch': 'Nothing found for “{q}”',
+  'noMatchHint': 'Try the name of a deity, or a shorter word.',
+  'showAll': 'Show all',
+  'loadError': 'We could not load the Aarti Sangrah',
+  'loadErrorHint': 'Please try again in a little while.',
+  'back': 'Aarti Sangrah',
+  'author': 'Composed by {name}',
+  'size.label': 'Text size',
+  'size.smaller': 'Smaller text',
+  'size.larger': 'Larger text',
+  'variation': 'Words and verses may differ a little by region and tradition.',
+  'pujas.title': 'Pujas where this is sung or read',
+  'more.title': 'Read more',
+  'puja.title': 'Aarti and path for this puja',
+  'puja.open': 'Open on its own page',
+};
+
+export default devotional;

@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Menu, UserRound } from 'lucide-react';
+import { Menu as MoreMenu } from '@base-ui/react/menu';
+import { ChevronDown, LogOut, Menu, UserRound } from 'lucide-react';
 import { firstName } from '@/lib/format';
 import { useAuth } from '@/lib/auth-context';
 import type { Role } from '@/lib/types';
@@ -34,6 +35,7 @@ type LinkKey =
   | 'link.rashifal'
   | 'link.kundali'
   | 'link.muhurat'
+  | 'link.aarti'
   | 'link.reminders'
   | 'link.myBookings'
   | 'link.panditBookings'
@@ -42,10 +44,11 @@ type LinkKey =
   | 'link.admin'
   | 'link.contact';
 
-type NavLink = { href: string; label: LinkKey };
+/** `more`: under “More” in the desktop bar, where the full row does not fit. The phone menu lists all. */
+type NavLink = { href: string; label: LinkKey; more?: boolean };
 
 const HOME: NavLink = { href: '/', label: 'link.home' };
-const CONTACT: NavLink = { href: '/contact', label: 'link.contact' };
+const CONTACT: NavLink = { href: '/contact', label: 'link.contact', more: true };
 
 function linksFor(role: Role | undefined): NavLink[] {
   const discover: NavLink[] = [
@@ -54,15 +57,16 @@ function linksFor(role: Role | undefined): NavLink[] {
     { href: '/browse', label: 'link.browse' },
     { href: '/online', label: 'link.online' },
     { href: '/panchang', label: 'link.panchang' },
-    { href: '/festivals', label: 'link.festivals' },
-    { href: '/rashifal', label: 'link.rashifal' },
-    { href: '/kundali', label: 'link.kundali' },
-    { href: '/muhurat', label: 'link.muhurat' },
+    { href: '/festivals', label: 'link.festivals', more: true },
+    { href: '/rashifal', label: 'link.rashifal', more: true },
+    { href: '/kundali', label: 'link.kundali', more: true },
+    { href: '/muhurat', label: 'link.muhurat', more: true },
+    { href: '/aarti-sangrah', label: 'link.aarti' },
   ];
   if (role === 'customer')
     return [
       ...discover,
-      { href: '/reminders', label: 'link.reminders' },
+      { href: '/reminders', label: 'link.reminders', more: true },
       { href: '/bookings', label: 'link.myBookings' },
       CONTACT,
     ];
@@ -73,7 +77,8 @@ function linksFor(role: Role | undefined): NavLink[] {
       { href: '/pandit/services', label: 'link.panditServices' },
       { href: '/pandit/profile', label: 'link.panditProfile' },
       { href: '/panchang', label: 'link.panchang' },
-      { href: '/muhurat', label: 'link.muhurat' },
+      { href: '/muhurat', label: 'link.muhurat', more: true },
+      { href: '/aarti-sangrah', label: 'link.aarti' },
       CONTACT,
     ];
   if (role === 'admin')
@@ -95,6 +100,7 @@ export function NavBar() {
   const pathname = usePathname();
   const links = linksFor(user?.role);
   const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href + '/'));
+  const moreLinks = links.filter((l) => l.more);
   const current = (href: string) => (isActive(href) ? 'page' : undefined);
 
   return (
@@ -106,7 +112,7 @@ export function NavBar() {
         <Logo className="shrink-0" />
 
         <div className="hidden min-w-0 items-center gap-0.5 xl:flex">
-          {links.map((l) => (
+          {links.filter((l) => !l.more).map((l) => (
             <Link
               key={l.href}
               href={l.href}
@@ -120,6 +126,35 @@ export function NavBar() {
               {t(l.label)}
             </Link>
           ))}
+          {moreLinks.length > 0 && (
+            <MoreMenu.Root>
+              <MoreMenu.Trigger
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[0.95rem] font-medium whitespace-nowrap text-foreground/75 transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
+                  moreLinks.some((l) => isActive(l.href)) && 'text-primary',
+                )}
+              >
+                {t('menu.more')}
+                <ChevronDown className="size-4" aria-hidden="true" />
+              </MoreMenu.Trigger>
+              <MoreMenu.Portal>
+                <MoreMenu.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={8} className="z-50">
+                  <MoreMenu.Popup className="min-w-48 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none">
+                    {moreLinks.map((l) => (
+                      <MoreMenu.Item
+                        key={l.href}
+                        render={<Link href={l.href} aria-current={current(l.href)} />}
+                        nativeButton={false}
+                        className="flex min-h-11 items-center rounded-lg px-3 font-medium outline-none data-highlighted:bg-muted aria-[current=page]:text-primary"
+                      >
+                        {t(l.label)}
+                      </MoreMenu.Item>
+                    ))}
+                  </MoreMenu.Popup>
+                </MoreMenu.Positioner>
+              </MoreMenu.Portal>
+            </MoreMenu.Root>
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">

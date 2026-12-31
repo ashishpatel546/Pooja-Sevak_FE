@@ -4,9 +4,11 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ExternalLink, ImageOff, ListChecks, Loader2 } from 'lucide-react';
 import { useFormat, useT } from '@/i18n';
-import type { PanditServiceSamagri, PujaMode, SamagriList } from '@/lib/types';
+import type { PanditServiceSamagri, PujaMode, SamagriItem, SamagriList } from '@/lib/types';
 import { offersLighter, samagriListFor } from '@/lib/samagri';
 import { cn } from '@/lib/utils';
+import { StandardSamagri } from '@/components/common/standard-samagri';
+import { useApiQuery } from '@/components/customer/use-api';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -29,9 +31,9 @@ const PdfPages = dynamic(() => import('./pdf-pages').then((m) => m.PdfPages), {
 });
 
 type ListProps = {
-  /** The pandit's uploaded list; null/undefined for older pujas without one. */
+  /** The pandit's own extra list, if any. */
   list?: SamagriList | null;
-  /** The catalogue's generic samagri, shown when there is no uploaded list. */
+  /** Our standard samagri for the puja; leave out to show only the extra list. */
   items?: string[] | null;
   /** Puja name, for the heading and image descriptions. */
   pujaName: string;
@@ -64,7 +66,7 @@ export function samagriForMode(
 export const hasSamagri = ({ list, items }: Pick<ListProps, 'list' | 'items'>) => !!list || !!items?.length;
 
 /**
- * "पूजा सामग्री सूची" viewer: the pandit's list (image or PDF) shown inside the
+ * "पूजा सामग्री सूची" viewer: our standard list plus the pandit's (image or PDF) inside the
  * app — nothing to download. PDFs are drawn page by page with pdf.js (an
  * <iframe> shows only the first page on iPhone). Pinch-zoom works natively.
  */
@@ -93,29 +95,41 @@ export function SamagriListDialog({
   );
 }
 
+/** Our standard list first, then the pandit's own extra list if there is one. */
 function SamagriListBody({ list, items, pujaName, note }: ListProps) {
+  const t = useT('samagri');
+  const standard = items?.length ? items : null;
+  if (!standard && !list) return <p className="text-sm text-muted-foreground">{t('viewer.none')}</p>;
+  return (
+    <div className="grid gap-6">
+      {standard && <StandardSection items={standard} />}
+      {list && (
+        <section className={cn('grid gap-3', standard && 'border-t pt-5')}>
+          <h3 className="text-lg text-heading">{t('viewer.extra')}</h3>
+          <ExtraList list={list} pujaName={pujaName} note={note} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+function StandardSection({ items }: { items: string[] }) {
+  const t = useT('samagri');
+  // Hindi names and common items; until it arrives the puja's own items show as stored.
+  const { data } = useApiQuery<SamagriItem[]>('/service-definitions/samagri-items');
+  return (
+    <section>
+      <h3 className="text-lg text-heading">{t('viewer.standard')}</h3>
+      <p className="mb-3 text-sm text-muted-foreground">{t('viewer.standardNote')}</p>
+      <StandardSamagri items={items} dictionary={data} />
+    </section>
+  );
+}
+
+function ExtraList({ list, pujaName, note }: { list: SamagriList; pujaName: string; note?: string }) {
   const t = useT('samagri');
   const f = useFormat();
   const [imgState, setImgState] = useState<'loading' | 'done' | 'error'>('loading');
-
-  if (!list) {
-    if (!items?.length) {
-      return <p className="text-sm text-muted-foreground">{t('viewer.none')}</p>;
-    }
-    return (
-      <div className="grid gap-3">
-        <p className="rounded-lg bg-muted/60 p-3 text-sm text-muted-foreground">{t('viewer.genericNote')}</p>
-        <ul className="grid gap-1.5 sm:grid-cols-2">
-          {items.map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm">
-              <ListChecks className="mt-0.5 size-4 shrink-0 text-tulsi" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
 
   const openLink = (
     <a

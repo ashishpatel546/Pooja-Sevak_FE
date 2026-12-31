@@ -10,11 +10,10 @@ import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/components/dashboard/use-api';
-import { lighterListMissing } from '@/lib/samagri';
 
 /** `optional` steps are recommendations: they never count towards progress or block resubmission. */
 export type SetupStep = {
-  key: 'about' | 'services' | 'lists' | 'kyc' | 'photo';
+  key: 'about' | 'services' | 'kyc' | 'photo';
   done: boolean;
   href: string;
   optional?: boolean;
@@ -23,8 +22,6 @@ export type SetupStep = {
 export function setupSteps(profile: PanditProfile, services: PanditServiceItem[], hasPhoto = false): SetupStep[] {
   const c = profile.home_coordinates;
   const hasLocation = !!c && (Number(c.lat) !== 0 || Number(c.lng) !== 0);
-  // Pujas added before lists became mandatory may still lack one.
-  const missingLists = services.some((sv) => !sv.samagri_list || lighterListMissing(sv));
   const steps: SetupStep[] = [
     {
       key: 'about',
@@ -36,7 +33,6 @@ export function setupSteps(profile: PanditProfile, services: PanditServiceItem[]
       done: services.some((sv) => sv.is_active),
       href: '/pandit/services',
     },
-    ...(missingLists ? [{ key: 'lists' as const, done: false, href: '/pandit/services' }] : []),
     {
       key: 'kyc',
       done: !!profile.kyc_submitted_at,

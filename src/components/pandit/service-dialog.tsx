@@ -15,7 +15,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { Check, FileText, ImageIcon, Paperclip, Search } from 'lucide-react';
+import { Check, FileText, ImageIcon, Paperclip, Trash2, Search } from 'lucide-react';
+import { matchesPujaSearch } from '@/lib/puja-search';
 import { cn } from '@/lib/utils';
 import { PujaIcon } from '@/components/common/puja-icon';
 import { Field } from '@/components/dashboard/field';
@@ -79,9 +80,36 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
   );
   const [listFile, setListFile] = useState<File | null>(null);
   const [lListFile, setLListFile] = useState<File | null>(null);
+  const [current, setCurrent] = useState({
+    full: service?.samagri_list ?? null,
+    lighter: service?.lighter_samagri_list ?? null,
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const ts = useT('samagri');
+
+  /** Drop a chosen file, or delete the saved extra list (our standard list remains). */
+  const removeList = async (mode: 'full' | 'lighter') => {
+    const [file, setFile] = mode === 'lighter' ? [lListFile, setLListFile] : [listFile, setListFile];
+    if (file) {
+      setFile(null);
+      return;
+    }
+    setBusy(true);
+    try {
+      const saved = await api<PanditServiceItem>(`/pandits/me/services/${service!.id}/samagri-list?mode=${mode}`, {
+        method: 'DELETE',
+        token,
+      });
+      setCurrent((c) => ({ ...c, [mode]: null }));
+      onSaved({ ...saved, service_definition: saved.service_definition ?? def });
+      toast.success(ts('svc.list.removed'));
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   /** Localized message for a rejected samagri list upload. */
   const listFailure = (err: unknown) => {
@@ -89,9 +117,7 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
       if (err.status === 413) return ts('svc.err.listSize');
       if (err.status === 503) return ts('svc.err.listUnavailable');
       const m = err.message.toLowerCase();
-      if (err.status === 400 && m.includes('shorter version first')) return ts('svc.err.lighterListRequired');
       if (err.status === 422) {
-        if (m.includes('shorter version')) return ts('svc.err.lighterListRequired');
         if (m.includes('too many pages')) return ts('svc.err.listPages');
         if (m.includes('password')) return ts('svc.err.listEncrypted');
         if (m.includes('could not open this pdf')) return ts('svc.err.listPdf');
@@ -121,16 +147,13 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
   };
 
   const [query, setQuery] = useState('');
-  const q = normalize(query);
 
   const grouped = useMemo(() => {
     const m = new Map<string, ServiceDefinition[]>();
     const name = (d: ServiceDefinition) => pick(d, 'name', locale);
     // Match either language, the slug and the deity, so "ganesh" and "गणेश" both find Ganesh Puja.
     const matches = (d: ServiceDefinition) =>
-      !q ||
-      [d.name, d.name_hi, d.slug.replace(/-/g, ' '), d.deity, d.category ? categoryLabel(d.category) : '']
-        .some((v) => v && normalize(v).includes(q));
+      matchesPujaSearch(query, [d.name, d.name_hi, d.slug, d.deity, d.category ? categoryLabel(d.category) : '']);
     for (const d of [...available].filter(matches).sort((a, b) => name(a).localeCompare(name(b), locale))) {
       const k = d.category ?? '';
       m.set(k, [...(m.get(k) ?? []), d]);
@@ -138,7 +161,7 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
     return [...m.entries()]
       .map(([k, defs]) => [k ? categoryLabel(k) : td('category.other'), defs] as const)
       .sort(([a], [b]) => a.localeCompare(b, locale));
-  }, [available, locale, categoryLabel, td, q]);
+  }, [available, locale, categoryLabel, td, query]);
   const shown = grouped.reduce((n, [, defs]) => n + defs.length, 0);
 
   const choose = (id: string) => {
@@ -170,12 +193,6 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
     if (kit && !validKit(kitPrice, kp)) errs.kitPrice = ts('svc.err.kitPrice');
     const lkp = Number(lKitPrice);
     if (kit && lighter && !validKit(lKitPrice, lkp)) errs.lKitPrice = ts('svc.err.lighterKitPrice');
-    // The list is mandatory: new pujas need one, and older ones get one on save.
-    if (!listFile && !service?.samagri_list) errs.list = errors.list ?? ts('svc.err.listRequired');
-    // So is the shorter version's own list whenever that version is offered.
-    if (lighter && !lListFile && !service?.lighter_samagri_list) {
-      errs.lList = errors.lList ?? ts('svc.err.lighterListRequired');
-    }
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -204,7 +221,6 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
     let failing: 'list' | 'lList' | 'both' = 'list';
     try {
       if (editing) {
-        // The shorter version's list goes first: switching that version on requires it.
         if (lighter && lListFile) {
           failing = 'lList';
           saved = await upload(lListFile, 'lighter');
@@ -213,16 +229,16 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
         saved = await api<PanditServiceItem>(`/pandits/me/services/${service!.id}`, { method: 'PUT', token, body });
         if (listFile) saved = await upload(listFile, 'full');
       } else {
-        // One multipart request: the puja is only created together with its list.
+        // One multipart request: the puja and any extra lists.
         const form = new FormData();
         form.append('service_definition_id', defId);
         for (const [k, v] of Object.entries(body)) {
           if (v != null) form.append(k, String(v));
         }
-        form.append('file', listFile!);
-        if (lighter) {
-          form.append('lighter_file', lListFile!);
-          failing = 'both';
+        if (listFile) form.append('file', listFile);
+        if (lighter && lListFile) {
+          form.append('lighter_file', lListFile);
+          failing = listFile ? 'both' : 'lList';
         }
         saved = await api<PanditServiceItem>('/pandits/me/services', { method: 'POST', token, body: form });
       }
@@ -285,7 +301,7 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
                 />
               </div>
               <p className="sr-only" aria-live="polite">
-                {q ? (shown ? t('svc.count', { count: shown }) : t('svc.noMatch', { q: query.trim() })) : ''}
+                {query.trim() ? (shown ? t('svc.count', { count: shown }) : t('svc.noMatch', { q: query.trim() })) : ''}
               </p>
               <div
                 id="svc-def-list"
@@ -420,7 +436,8 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
             hint={ts('svc.lighterList.hint')}
             error={errors.lList}
             file={lListFile}
-            current={service?.lighter_samagri_list ?? null}
+            current={current.lighter}
+            onRemove={() => removeList('lighter')}
             onPick={onListFile('lList')}
             pujaName={defName}
             modeLabel={ts('mode.lighterList')}
@@ -435,7 +452,8 @@ function ServiceForm({ onOpenChange, token, service, available = [], onSaved }: 
         hint={ts('svc.list.hint')}
         error={errors.list}
         file={listFile}
-        current={service?.samagri_list ?? null}
+        current={current.full}
+        onRemove={() => removeList('full')}
         onPick={onListFile('list')}
         pujaName={defName}
         modeLabel={lighter ? ts('mode.fullList') : undefined}
@@ -530,6 +548,7 @@ function ListPicker({
   file,
   current,
   onPick,
+  onRemove,
   pujaName,
   modeLabel,
   className,
@@ -541,6 +560,7 @@ function ListPicker({
   file: File | null;
   current: SamagriList | null;
   onPick: (file: File) => void;
+  onRemove: () => void;
   pujaName: string;
   modeLabel?: string;
   className?: string;
@@ -589,6 +609,7 @@ function ListPicker({
           )}
         </div>
       )}
+      <div className="flex flex-wrap gap-2">
       <Button
         id={id}
         type="button"
@@ -601,11 +622,12 @@ function ListPicker({
         <Paperclip aria-hidden="true" />
         {file || current ? ts('svc.list.replace') : ts('svc.list.choose')}
       </Button>
+        {(file || current) && (
+          <Button type="button" variant="ghost" className="min-h-11 text-destructive" onClick={onRemove}>
+            <Trash2 aria-hidden="true" /> {ts('svc.list.remove')}
+          </Button>
+        )}
+      </div>
     </Field>
   );
-}
-
-/** Lower-case and strip accents/nuktas so search ignores case and diacritics. */
-function normalize(v: string) {
-  return v.normalize('NFKD').replace(/[\u0300-\u036f\u093c]/g, '').toLowerCase().trim();
 }

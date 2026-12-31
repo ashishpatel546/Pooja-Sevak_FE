@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import { getLocale, getT } from '@/i18n/server';
 import { pick } from '@/i18n/translate';
 import { JsonLd } from '@/components/seo/json-ld';
-import { fetchPujaBySlug, isMissing } from '@/lib/seo/data';
+import { fetchPujaBySlug, fetchSamagriItems, fetchVidhi, isMissing } from '@/lib/seo/data';
 import { excerpt, publicMetadata } from '@/lib/seo/metadata';
 import { breadcrumbSchema, pujaServiceSchema } from '@/lib/seo/schema';
 import { readBookingDate } from '@/lib/booking-date';
 import { PujaDetail } from '../_components/puja-detail';
+import { PujaVidhi } from '@/components/vidhi/puja-vidhi';
 import { PujaTools } from '@/components/tools/puja-tools';
 import { OfferBanner } from '@/components/growth/offer-banner';
 
@@ -59,8 +60,10 @@ export default async function PujaPage({ params, searchParams }: Props) {
   const { slug } = await params;
   // Strictly validated (format, calendar, not past, horizon, known observance).
   const bookingDate = readBookingDate(await searchParams);
-  const [{ data: puja, status }, locale, t, tc] = await Promise.all([
+  const [{ data: puja, status }, { data: vidhi }, { data: samagriItems }, locale, t, tc] = await Promise.all([
     fetchPujaBySlug(slug),
+    fetchVidhi(slug),
+    fetchSamagriItems(),
     getLocale(),
     getT('seo'),
     getT('common'),
@@ -84,7 +87,9 @@ export default async function PujaPage({ params, searchParams }: Props) {
         />
       )}
       <OfferBanner pujaId={puja?.id} />
-      <PujaDetail initial={puja} bookingDate={bookingDate} />
+      <PujaDetail initial={puja} bookingDate={bookingDate} samagriItems={samagriItems}>
+        {vidhi && <PujaVidhi vidhi={vidhi} date={bookingDate.date} />}
+      </PujaDetail>
       {puja && <PujaTools puja={puja} />}
     </>
   );

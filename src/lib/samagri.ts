@@ -1,4 +1,5 @@
-import type { PanditServiceSamagri, PujaMode, SamagriList } from '@/lib/types';
+import type { Locale } from '@/i18n/config';
+import type { PanditServiceSamagri, PujaMode, SamagriItem, SamagriList } from '@/lib/types';
 
 type ServiceLike = PanditServiceSamagri & {
   offers_lighter_mode?: boolean;
@@ -33,5 +34,14 @@ export function samagriKitPriceFor(s: ServiceLike, mode: PujaMode): number {
   return Number(price ?? 0);
 }
 
-/** A pandit offering the shorter version still has to upload its own list. */
-export const lighterListMissing = (s: ServiceLike) => offersLighter(s) && !s.lighter_samagri_list;
+/** Our standard list: items every puja needs, then this puja's own, named in `locale`. */
+export function standardSamagri(items: string[], dictionary: SamagriItem[] | null | undefined, locale: Locale) {
+  const dict = dictionary ?? [];
+  const byName = new Map(dict.map((d) => [d.name, d]));
+  const label = (name: string) => (locale === 'hi' && byName.get(name)?.name_hi) || name;
+  const common = dict.filter((d) => d.is_common).map((d) => d.name);
+  return {
+    common: common.map(label),
+    puja: [...new Set(items)].filter((n) => !common.includes(n)).map(label),
+  };
+}

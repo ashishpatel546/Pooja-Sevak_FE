@@ -218,7 +218,7 @@ export function PanditBookingCard({
           <SamagriListButton
             list={modeSamagri.list}
             modeLabel={modeSamagri.modeLabel}
-            note={modeSamagri.note ? ts('services.lighterListMissing') : undefined}
+            note={modeSamagri.note}
             items={def?.samagri}
             pujaName={pujaName}
             label={modeSamagri.modeLabel ?? ts('by.viewMyList')}
