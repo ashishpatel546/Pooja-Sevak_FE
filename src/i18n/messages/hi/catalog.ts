@@ -38,7 +38,8 @@ const catalog: Record<keyof typeof en, string> = {
   'browse.unsure': 'तय नहीं कर पा रहे कि आपके अवसर के लिए कौन-सी पूजा उचित है?',
   'browse.askPandit': 'अपने पास के पंडित जी से पूछिए',
 
-  'tile.joiningSoon': 'पंडित जी जल्द जुड़ रहे हैं',
+  'tile.joiningSoon': 'पंडित जी जल्द ही जुड़ रहे हैं',
+  'detail.joiningHint': 'तब तक आप इसी पृष्ठ पर पूरी विधि और मंत्र पढ़कर स्वयं पूजा कर सकते हैं।',
   'tile.from': '{price} से आरंभ',
   'tile.alsoOnline': 'ऑनलाइन भी',
   'tile.forDeity': '{deity} को समर्पित',

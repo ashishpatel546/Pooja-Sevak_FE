@@ -167,7 +167,10 @@ function Browse() {
                 title={selectedName ? t('browse.noneFor', { puja: selectedName }) : t('browse.none')}
                 action={
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <Button onClick={() => setChooserOpen(true)}>
+                    <Button render={<Link href={selected ? `/pujas/${selected.slug}#vidhi` : '/pujas'} />} nativeButton={false}>
+                      {t('pandits.readVidhi')}
+                    </Button>
+                    <Button variant="outline" onClick={() => setChooserOpen(true)}>
                       <MapPin aria-hidden="true" />
                       {t('browse.changeArea')}
                     </Button>

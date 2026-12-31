@@ -55,6 +55,8 @@ export async function publicMetadata({
   const brand = tc('brand.name');
   const fullTitle = absoluteTitle ? title : `${title} | ${brand}`;
   const alternates = languageAlternates(path, locale);
+  // The generated cards cannot shape Devanagari, so the general Hindi card is a ready-made picture.
+  const hindiCard = locale === 'hi' && !imageBase ? '/share-hi.jpg' : null;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -69,9 +71,9 @@ export async function publicMetadata({
       alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
       // Setting openGraph here replaces the root's (and the file-based image),
       // so name the card explicitly.
-      images: [{ url: `${imageBase}/opengraph-image`, width: 1200, height: 630, alt: ts('og.alt') }],
+      images: [{ url: hindiCard ?? `${imageBase}/opengraph-image`, width: 1200, height: 630, alt: ts('og.alt') }],
     },
-    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [`${imageBase}/twitter-image`] },
+    twitter: { card: 'summary_large_image', title: fullTitle, description, images: [hindiCard ?? `${imageBase}/twitter-image`] },
     ...(robots ? { robots } : {}),
   };
 }
