@@ -65,6 +65,7 @@ const catalog: Record<keyof typeof en, string> = {
   'vidhi.steps_one': '{count} चरण',
   'vidhi.steps_other': '{count} चरण',
   'vidhi.step': 'चरण {n}',
+  'vidhi.stepList': 'सीधे किसी चरण पर जाइए',
   'vidhi.do': 'क्या करें',
   'vidhi.mantra': 'मंत्र',
   'vidhi.sankalp': 'बोलिए',

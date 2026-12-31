@@ -68,6 +68,7 @@ const catalog = {
   'vidhi.steps_one': '{count} step',
   'vidhi.steps_other': '{count} steps',
   'vidhi.step': 'Step {n}',
+  'vidhi.stepList': 'Go straight to a step',
   'vidhi.do': 'What to do',
   'vidhi.mantra': 'Mantra',
   'vidhi.sankalp': 'Say',

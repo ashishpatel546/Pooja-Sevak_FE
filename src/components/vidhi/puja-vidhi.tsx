@@ -47,6 +47,11 @@ function isAartiStep(step: { key: string }) {
   return step.key.endsWith('.aarti');
 }
 
+/** Page address of a step; dots would be awkward in a URL fragment. */
+function stepId(section: string, step: string) {
+  return `${section}-${step}`.replace(/[^a-z0-9]+/g, '-');
+}
+
 async function Section({ section: s, texts, date }: { section: VidhiSection; texts: DevotionalText[]; date?: string | null }) {
   const [t, locale] = await Promise.all([getT('catalog'), getLocale()]);
   const hi = locale === 'hi';
@@ -78,11 +83,26 @@ async function Section({ section: s, texts, date }: { section: VidhiSection; tex
             </ul>
           </div>
         )}
+        <nav aria-label={t('vidhi.stepList')}>
+          <p className="text-sm font-medium text-muted-foreground">{t('vidhi.stepList')}</p>
+          <ol className="mt-2 flex flex-wrap gap-2">
+            {s.steps.map((step, i) => (
+              <li key={step.key}>
+                <a
+                  href={`#${stepId(s.key, step.key)}`}
+                  className="inline-flex min-h-11 items-center rounded-full border px-4 text-sm hover:bg-chandan focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  {i + 1}. {hi ? step.title_hi : step.title_en}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
         <ol className="grid gap-8">
           {s.steps.map((step, i) => {
             const note = hi ? step.note_hi : step.note_en;
             return (
-              <li key={step.key} className="grid gap-3">
+              <li key={step.key} id={stepId(s.key, step.key)} className="grid scroll-mt-24 gap-3">
                 <h3 className="text-xl text-heading">
                   <span className="block text-sm text-muted-foreground">{t('vidhi.step', { n: i + 1 })}</span>
                   {hi ? step.title_hi : step.title_en}
@@ -90,7 +110,11 @@ async function Section({ section: s, texts, date }: { section: VidhiSection; tex
                 <div className="max-w-[70ch]">
                   <p className="text-sm font-medium text-muted-foreground">{t('vidhi.do')}</p>
                   <p className="text-[1.05rem]">{hi ? step.do_hi : step.do_en}</p>
-                  {note && <p className="mt-2 text-sm text-muted-foreground">{note}</p>}
+                  {note && (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      <WithLinks text={note} />
+                    </p>
+                  )}
                 </div>
                 {step.mantras.some(hasSankalpSlots) ? (
                   <SankalpBuilder mantras={step.mantras} date={date} />
@@ -112,5 +136,24 @@ async function Section({ section: s, texts, date }: { section: VidhiSection; tex
         </ol>
       </div>
     </details>
+  );
+}
+
+/** Step notes may name a web page; the split keeps the address as its own part. */
+function WithLinks({ text }: { text: string }) {
+  return text.split(/(https:\/\/\S+)/).map((part, i) =>
+    i % 2 ? (
+      <a
+        key={part}
+        href={part}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="break-all text-primary underline underline-offset-4"
+      >
+        {part}
+      </a>
+    ) : (
+      part
+    ),
   );
 }
