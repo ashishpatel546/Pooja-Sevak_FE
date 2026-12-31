@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Search, SearchX, X } from 'lucide-react';
 import type { ServiceDefinition } from '@/lib/types';
+import { matchesPujaSearch } from '@/lib/puja-search';
 import { cn } from '@/lib/utils';
 import { useT } from '@/i18n';
 import { CATEGORY_META, useCategoryLabel } from '@/components/common/puja-icon';
@@ -59,17 +60,15 @@ function Catalog({ initial }: { initial: ServiceDefinition[] | null }) {
   };
 
   const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const byName = (p: ServiceDefinition) => matchesPujaSearch(q, [p.name, p.name_hi, p.slug]);
     return (data ?? [])
       .filter((p) => p.is_active !== false)
       .filter((p) => !category || p.category === category)
-      .filter(
-        (p) =>
-          !needle ||
-          [p.name, p.name_hi, p.deity, p.tagline, p.tagline_hi].some((v) =>
-            (v ?? '').toLowerCase().includes(needle),
-          ),
-      );
+      .filter((p) =>
+        matchesPujaSearch(q, [p.name, p.name_hi, p.slug, p.deity, p.tagline, p.tagline_hi]),
+      )
+      // A puja named after the search comes before one that only mentions it in its description.
+      .sort((x, y) => Number(byName(y)) - Number(byName(x)));
   }, [data, category, q]);
 
   const showFeatured = !q.trim() && filtered.length >= 4;

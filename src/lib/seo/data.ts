@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { serverApiBase } from '@/lib/api';
-import type { PanditListItem, PanditPublic, ServiceDefinition } from '@/lib/types';
+import type { DevotionalSummary, DevotionalText, PanditListItem, PanditPublic, PujaVidhi, SamagriItem, ServiceDefinition } from '@/lib/types';
 
 // Public catalog/profile data for metadata, JSON-LD, the sitemap and the first
 // server render. Cached for 10 minutes; every call fails soft so pages still
@@ -29,6 +29,21 @@ async function getJson<T>(path: string, query: Record<string, string | number | 
 /** Status 404/400 means "no such puja"; 0 or 5xx means the API is unavailable. */
 export const fetchPujaBySlug = cache((slug: string) =>
   getJson<ServiceDefinition>(`/service-definitions/slug/${encodeURIComponent(slug)}`),
+);
+
+export const fetchVidhi = cache((slug: string) =>
+  getJson<PujaVidhi>(`/service-definitions/slug/${encodeURIComponent(slug)}/vidhi`),
+);
+
+export const fetchSamagriItems = cache(() => getJson<SamagriItem[]>('/service-definitions/samagri-items'));
+
+export const fetchDevotionalTexts = cache(async () => {
+  const res = await getJson<DevotionalSummary[]>('/devotional-texts');
+  return Array.isArray(res.data) ? res.data : null;
+});
+
+export const fetchDevotionalText = cache((slug: string) =>
+  getJson<DevotionalText>(`/devotional-texts/${encodeURIComponent(slug)}`),
 );
 
 export const fetchPandit = cache((id: string) => getJson<PanditPublic>(`/pandits/${encodeURIComponent(id)}`));

@@ -31,6 +31,7 @@ export async function SiteFooter() {
             ['/kundali', t('footer.kundali')],
             ['/kundali-milan', tt('footer.milan')],
             ['/muhurat', t('footer.muhurat')],
+            ['/aarti-sangrah', t('footer.aarti')],
           ]}
         />
         <FooterCol

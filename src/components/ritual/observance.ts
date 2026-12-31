@@ -124,7 +124,7 @@ export function remindHref(key: ObservanceKey): string {
 }
 
 /** Amanta months in order from Chaitra, as the panchang API names them. */
-const LUNAR_ORDER = [
+export const LUNAR_ORDER = [
   'Chaitra',
   'Vaishakha',
   'Jyeshtha',

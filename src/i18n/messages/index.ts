@@ -24,6 +24,7 @@ import en_chat from './en/chat';
 import en_kundali from './en/kundali';
 import en_muhurat from './en/muhurat';
 import en_rashifal from './en/rashifal';
+import en_devotional from './en/devotional';
 import en_tools from './en/tools';
 import en_growth from './en/growth';
 import hi_common from './hi/common';
@@ -50,6 +51,7 @@ import hi_payouts from './hi/payouts';
 import hi_chat from './hi/chat';
 import hi_kundali from './hi/kundali';
 import hi_muhurat from './hi/muhurat';
+import hi_devotional from './hi/devotional';
 import hi_rashifal from './hi/rashifal';
 import hi_tools from './hi/tools';
 import hi_growth from './hi/growth';
@@ -80,6 +82,7 @@ export const en = {
   kundali: en_kundali,
   muhurat: en_muhurat,
   rashifal: en_rashifal,
+  devotional: en_devotional,
   tools: en_tools,
   growth: en_growth,
 };
@@ -113,6 +116,7 @@ export const hi: { [N in Namespace]: Record<keyof Messages[N], string> } = {
   kundali: hi_kundali,
   muhurat: hi_muhurat,
   rashifal: hi_rashifal,
+  devotional: hi_devotional,
   tools: hi_tools,
   growth: hi_growth,
 };

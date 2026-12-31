@@ -143,7 +143,7 @@ function ServiceRow({
               label={lighter && s.lighter_samagri_list ? fullList.modeLabel : undefined}
             />
             {lighter && s.lighter_samagri_list && (
-              <SamagriListButton {...lighterList} pujaName={name} label={lighterList.modeLabel} />
+              <SamagriListButton {...lighterList} items={def?.samagri} pujaName={name} label={lighterList.modeLabel} />
             )}
           </div>
         </div>

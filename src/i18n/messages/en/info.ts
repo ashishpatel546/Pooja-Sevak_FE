@@ -146,7 +146,7 @@ const info = {
 
   'faq.samagri.q': 'Who arranges the samagri?',
   'faq.samagri.a':
-    'Each puja page lists the samagri usually needed. Your pandit will confirm the final list — agree with them who arranges what, and use the notes in your booking to say what you already have at home.',
+    'Each puja page has our standard samagri list, and your pandit may add an extra list of their own. Agree with them who arranges what, and use the notes in your booking to say what you already have at home.',
 
   'faq.verify.q': 'Why do I need to verify my email and mobile number before booking?',
   'faq.verify.a':

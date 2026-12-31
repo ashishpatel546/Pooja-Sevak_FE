@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, Landmark, ListChecks, TriangleAlert, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, Landmark, ListChecks, UserRound } from 'lucide-react';
 import type { AuthUser, Booking, PanditEarnings, PanditProfile, PanditServiceItem } from '@/lib/types';
 import { useFormat, useT } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,6 @@ import { WelcomeBand } from './welcome-band';
 import { MobilePrompt } from './mobile-prompt';
 import { Ledger, LedgerRow } from './ledger';
 import { useApi } from './use-api';
-import { lighterListMissing } from '@/lib/samagri';
 
 export function PanditHome({ user, token }: { user: AuthUser; token: string | null }) {
   const t = useT('dashboard');
@@ -32,7 +31,6 @@ export function PanditHome({ user, token }: { user: AuthUser; token: string | nu
   const shortlist = [...groups.today, ...groups.upcoming].slice(0, 3);
 
   const verified = profile.data?.is_verified;
-  const missingLists = (services.data ?? []).filter((sv) => !sv.samagri_list || lighterListMissing(sv)).length;
   const steps = profile.data && services.data ? setupSteps(profile.data, services.data, !!user.photo_url) : null;
 
   const line = bookings.loading
@@ -59,24 +57,6 @@ export function PanditHome({ user, token }: { user: AuthUser; token: string | nu
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : steps && !verified ? (
         <SetupChecklist steps={steps} profile={profile.data!} token={token} onUpdated={(u) => profile.mutate(() => u)} />
-      ) : missingLists > 0 ? (
-        <section
-          aria-labelledby="lists-heading"
-          className="flex flex-col gap-4 rounded-2xl border border-diya/40 bg-card p-5 sm:flex-row sm:items-center sm:p-6"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-diya/15 text-sindoor" aria-hidden="true">
-            <TriangleAlert className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 id="lists-heading" className="text-xl leading-tight">
-              {ts('services.listMissing')}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{ts.plural('checklist.listsHint', missingLists)}</p>
-          </div>
-          <Button variant="outline" render={<Link href="/pandit/services" />} nativeButton={false} className="min-h-11 shrink-0">
-            {ts('services.listUpload')} <ArrowRight aria-hidden="true" />
-          </Button>
-        </section>
       ) : null}
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">

@@ -13,7 +13,6 @@ import {
   Package,
   Pencil,
   Trash2,
-  TriangleAlert,
   Upload,
   Video,
 } from 'lucide-react';
@@ -21,7 +20,7 @@ import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/use-require-auth';
 import type { PanditServiceItem, SamagriList, ServiceDefinition } from '@/lib/types';
-import { lighterListMissing, offersLighter, samagriKitPriceFor } from '@/lib/samagri';
+import { offersLighter, samagriKitPriceFor } from '@/lib/samagri';
 import { pick, useFormat, useLocale, useT } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -54,10 +53,6 @@ export default function PanditServicesPage() {
   const taken = new Set(mine.map((s) => s.service_definition_id));
   const available = (catalog.data ?? []).filter((d) => d.is_active && !taken.has(d.id));
   const defById = new Map((catalog.data ?? []).map((d) => [d.id, d]));
-  // Older pujas may predate mandatory lists; they stay bookable but need one.
-  const missingLists = mine.filter((s) => !s.samagri_list).length;
-  // Pujas offering the shorter version without its own list (families see the full list meanwhile).
-  const missingLighter = mine.filter((s) => s.samagri_list && lighterListMissing(s)).length;
   const withDef = (s: PanditServiceItem) => ({ ...s, service_definition: s.service_definition ?? defById.get(s.service_definition_id) });
 
   const upsert = (s: PanditServiceItem) =>
@@ -137,25 +132,6 @@ export default function PanditServicesPage() {
           {t('services.empty.body')}
         </EmptyState>
       ) : (
-        <>
-        {missingLists > 0 && (
-          <div
-            role="status"
-            className="mb-4 flex items-start gap-3 rounded-xl border border-diya/40 bg-diya/10 p-4 text-sm"
-          >
-            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-sindoor" aria-hidden="true" />
-            <p>{ts.plural('services.missingBanner', missingLists)}</p>
-          </div>
-        )}
-        {missingLighter > 0 && (
-          <div
-            role="status"
-            className="mb-4 flex items-start gap-3 rounded-xl border border-diya/40 bg-diya/10 p-4 text-sm"
-          >
-            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-sindoor" aria-hidden="true" />
-            <p>{ts.plural('services.lighterMissingBanner', missingLighter)}</p>
-          </div>
-        )}
         <ul className="grid gap-3">
           {mine.map((raw) => {
             const s = withDef(raw);
@@ -233,7 +209,7 @@ export default function PanditServicesPage() {
                       pujaName={name}
                       onUpload={() => setEditing(s)}
                     />
-                    {both && (
+                    {both && s.lighter_samagri_list && (
                       <ListStatus
                         list={s.lighter_samagri_list}
                         mode="lighter"
@@ -272,7 +248,6 @@ export default function PanditServicesPage() {
             );
           })}
         </ul>
-        </>
       )}
 
       {mine.length > 0 && (
@@ -317,7 +292,7 @@ export default function PanditServicesPage() {
 
 /**
  * One samagri list of a puja on the pandit's services page: its type and a
- * viewer link, or a "missing" warning with an upload button. `mode` names the
+ * viewer link, or a button to add one. `mode` names the
  * list when the puja has both the full and the shorter version.
  */
 function ListStatus({
@@ -335,10 +310,6 @@ function ListStatus({
   if (!list) {
     return (
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-diya/15 px-2.5 py-1 text-sm font-medium text-sindoor ring-1 ring-diya/40">
-          <TriangleAlert className="size-4" aria-hidden="true" />{' '}
-          {mode === 'lighter' ? ts('services.lighterListMissing') : ts('services.listMissing')}
-        </span>
         <Button variant="outline" size="sm" className="min-h-11" onClick={onUpload}>
           <Upload aria-hidden="true" /> {ts('services.listUpload')}
         </Button>

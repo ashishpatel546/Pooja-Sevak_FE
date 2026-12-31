@@ -64,6 +64,8 @@ export type ServiceDefinition = {
   typical_duration_minutes: number | null;
   supports_online: boolean;
   is_active: boolean;
+  /** Aartis and texts that go with it (GET /devotional-texts slugs). */
+  text_slugs?: string[];
   starting_price: number | null;
   pandit_count: number;
 };
@@ -71,6 +73,82 @@ export type ServiceDefinition = {
 export type ServiceDefinitionInput = Partial<
   Omit<ServiceDefinition, 'id' | 'starting_price' | 'pandit_count'>
 > & { name: string };
+
+/** Shared samagri dictionary (GET /service-definitions/samagri-items). */
+export type SamagriItem = {
+  name: string;
+  name_hi: string;
+  /** Needed for every puja (for the Shatkarm). */
+  is_common: boolean;
+};
+
+export type VidhiMantra = {
+  id: string;
+  /** May hold {slots} of the sankalp, see lib/sankalp.ts. */
+  text: string;
+  lang: 'sa' | 'hi';
+  translit?: string;
+  cue_hi?: string;
+  cue_en?: string;
+  meaning_hi: string;
+  meaning_en: string;
+};
+
+export type VidhiStep = {
+  key: string;
+  title_hi: string;
+  title_en: string;
+  do_hi: string;
+  do_en: string;
+  note_hi: string | null;
+  note_en: string | null;
+  mantras: VidhiMantra[];
+};
+
+export type VidhiSection = {
+  key: string;
+  title_hi: string;
+  title_en: string;
+  intro_hi: string;
+  intro_en: string;
+  safety_hi: string[];
+  safety_en: string[];
+  steps: VidhiStep[];
+};
+
+export type DevotionalKind = 'aarti' | 'chalisa' | 'path';
+
+/** One row of GET /devotional-texts. */
+export type DevotionalSummary = {
+  slug: string;
+  kind: DevotionalKind;
+  title_hi: string;
+  title_en: string;
+  deity_hi: string;
+  deity_en: string;
+  about_hi: string;
+  about_en: string;
+  author_hi: string | null;
+  author_en: string | null;
+  lang: 'sa' | 'hi';
+};
+
+/** GET /devotional-texts/:slug. */
+export type DevotionalText = DevotionalSummary & {
+  /** Sung after every verse. */
+  refrain: string | null;
+  refrain_translit: string | null;
+  verses: { text: string; translit: string; label_hi?: string; label_en?: string }[];
+};
+
+/** GET /service-definitions/slug/:slug/vidhi. */
+export type PujaVidhi = {
+  /** False when only the common Shatkarm is written for this puja. */
+  complete: boolean;
+  sections: VidhiSection[];
+  /** The puja's aarti (and any path read with it), in full. */
+  texts?: DevotionalText[];
+};
 
 export type SamagriListType = 'pdf' | 'image';
 
