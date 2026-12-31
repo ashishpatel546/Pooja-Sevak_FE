@@ -1,8 +1,8 @@
 // English strings for the "nav" namespace. Flat keys; {name} placeholders are interpolated.
 const nav = {
-  'meta.title': 'Pooja Sevak — Verified pandits for every sacred occasion',
+  'meta.title': 'Pooja Sevak — puja vidhi, mantras, kundali, muhurat and panchang',
   'meta.description':
-    'Book verified pandits for Griha Pravesh, Satyanarayan Katha, Rudrabhishek and more — at your home, or live online for families anywhere in the world.',
+    'Full vidhi, mantras and meanings for Gayatri Havan, Satyanarayan Katha, Rudrabhishek and more. Also janam kundali, kundali milan, shubh muhurat, panchang and aartis, free.',
   'aria.main': 'Main',
   'link.home': 'Home',
   'link.pujas': 'Pujas',

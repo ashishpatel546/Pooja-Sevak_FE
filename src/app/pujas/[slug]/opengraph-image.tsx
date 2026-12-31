@@ -1,7 +1,7 @@
 import { fetchPujaBySlug } from '@/lib/seo/data';
 import { brandCard, DEFAULT_CARD, OG_SIZE } from '@/lib/seo/og';
 
-export const alt = 'Pooja Sevak — book a verified pandit for this puja';
+export const alt = 'Pooja Sevak — step-by-step vidhi and mantras of this puja';
 export const size = OG_SIZE;
 export const contentType = 'image/png';
 
@@ -10,12 +10,9 @@ export default async function PujaOpengraphImage({ params }: { params: Promise<{
   const { slug } = await params;
   const { data: puja } = await fetchPujaBySlug(slug);
   if (!puja) return brandCard(DEFAULT_CARD);
-  const price = puja.starting_price === null || puja.starting_price === undefined ? null : Number(puja.starting_price);
   return brandCard({
-    eyebrow: 'Book a verified pandit',
+    eyebrow: 'Puja vidhi and mantras',
     title: puja.name,
-    subtitle:
-      (puja.tagline ?? 'At your home or online.') +
-      (price !== null && Number.isFinite(price) ? `  ·  Dakshina from ₹${price.toLocaleString('en-IN')}` : ''),
+    subtitle: 'Every step, every mantra and its meaning, in simple Hindi. Free to read.',
   });
 }

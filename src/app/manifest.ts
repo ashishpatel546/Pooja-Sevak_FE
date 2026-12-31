@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'पूजा सेवक — Pooja Sevak',
     short_name: 'पूजा सेवक',
     description:
-      'सत्यापित पंडित जी, घर पर या ऑनलाइन पूजा, मुफ़्त कुंडली, मुहूर्त और पंचांग। Verified pandits for home and online pujas, with free kundali, muhurat and panchang.',
+      'पूजा विधि, मंत्र, मुफ़्त कुंडली, मुहूर्त और पंचांग। Puja vidhi and mantras, with free kundali, muhurat and panchang.',
     lang: 'hi',
     start_url: '/',
     display: 'standalone',

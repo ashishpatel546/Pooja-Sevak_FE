@@ -17,8 +17,6 @@ type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-
 // Names that already say what the rite is ("Ganesh Puja", "Sundarkand Path") are
 // used as-is in titles; others get "Puja" so they match how people search.
 const RITE_WORD = /\b(puja|pooja|pujan|path|katha|jaap|jap|havan|sanskar|shraddh)\b|पूजा|पूजन|पाठ|कथा|जाप|हवन|संस्कार|श्राद्ध/i;
@@ -39,15 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return publicMetadata({ path, title: tc('meta.pujas.title'), description: tc('meta.pujas.description') });
   }
   const name = pick(puja, 'name', locale);
-  const price = puja.starting_price === null || puja.starting_price === undefined ? null : Number(puja.starting_price);
-  const generic =
-    price !== null && Number.isFinite(price)
-      ? t('puja.descriptionPrice', { name, price: inr(price) })
-      : t('puja.description', { name });
+  const generic = t('puja.description', { name });
   const lead = excerpt(pick(puja, 'tagline', locale), 110);
   return publicMetadata({
     path,
-    title: t(puja.supports_online ? 'puja.titleOnline' : 'puja.title', {
+    title: t('puja.title', {
       name: RITE_WORD.test(name) ? name : t('puja.searchName', { name }),
     }),
     description: lead ? `${lead} ${generic}` : generic,
