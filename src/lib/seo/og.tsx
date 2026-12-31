@@ -65,6 +65,6 @@ export function brandCard({ title, subtitle, eyebrow }: { title: string; subtitl
 }
 
 export const DEFAULT_CARD = {
-  title: 'Verified pandits for every sacred occasion',
-  subtitle: 'Book home pujas with verified pandits, or join live online pujas from anywhere in the world.',
+  title: 'Puja vidhi, mantras and panchang',
+  subtitle: 'Step-by-step pujas in simple Hindi, with kundali, shubh muhurat, daily panchang and aartis. Free.',
 };

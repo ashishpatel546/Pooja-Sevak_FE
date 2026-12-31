@@ -2,9 +2,9 @@ import type en from '../en/catalog';
 
 // हिन्दी — must define every key in ../en/catalog.ts (tsc enforces it).
 const catalog: Record<keyof typeof en, string> = {
-  'meta.pujas.title': 'पूजाएँ',
+  'meta.pujas.title': 'पूजा विधि और मंत्र',
   'meta.pujas.description':
-    'गृह प्रवेश, सत्यनारायण कथा, रुद्राभिषेक और अनेक पावन पूजाएँ — सत्यापित पंडित जी के साथ, घर पर या ऑनलाइन लाइव।',
+    'गायत्री हवन, गृह प्रवेश, सत्यनारायण कथा, रुद्राभिषेक और अन्य पूजाओं की पूरी विधि: हर चरण, मंत्र, अर्थ और सामग्री की सूची, निःशुल्क।',
 
   'category.all': 'सभी',
   'category.sanskar': 'संस्कार',

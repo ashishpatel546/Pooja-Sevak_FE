@@ -1,9 +1,9 @@
 // English strings for the "catalog" namespace. Flat keys; {name} placeholders are interpolated.
 const catalog = {
   // Metadata
-  'meta.pujas.title': 'Pujas',
+  'meta.pujas.title': 'Puja vidhi and mantras',
   'meta.pujas.description':
-    'Explore sacred pujas — Griha Pravesh, Satyanarayan Katha, Rudrabhishek and more — with verified pandits at home or live online.',
+    'The full vidhi of Gayatri Havan, Griha Pravesh, Satyanarayan Katha, Rudrabhishek and more: every step, mantra, meaning and the samagri list, free.',
 
   // Categories (API values mapped to labels)
   'category.all': 'All',
