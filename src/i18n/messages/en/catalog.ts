@@ -40,6 +40,7 @@ const catalog = {
 
   // Puja tiles
   'tile.joiningSoon': 'Pandits joining soon',
+  'detail.joiningHint': 'Until then you can follow the full vidhi and mantras on this page and do the puja yourself.',
   'tile.from': 'from {price}',
   'tile.alsoOnline': 'Also online',
   'tile.forDeity': 'For {deity}',

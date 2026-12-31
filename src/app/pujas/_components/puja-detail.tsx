@@ -149,16 +149,22 @@ export function PujaDetail({
 
           <aside aria-label={t('detail.bookAside')} className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-2xl border bg-card p-6">
-              <dl className="grid gap-4">
-                <div className="flex items-start gap-3">
-                  <IndianRupee className="mt-1 size-5 text-primary" aria-hidden="true" />
-                  <div>
-                    <dt className="text-sm text-muted-foreground">{t('detail.dakshinaFrom')}</dt>
-                    <dd className={hasPrice ? 'text-2xl font-semibold tabular-nums' : 'font-medium'}>
-                      {hasPrice ? f.inr(Number(price)) : t('tile.joiningSoon')}
-                    </dd>
-                  </div>
+              {panditCount === 0 && (
+                <div className="mb-5 rounded-xl bg-chandan px-4 py-3">
+                  <p className="font-semibold text-heading">{t('tile.joiningSoon')}</p>
+                  {children && <p className="mt-1 text-sm">{t('detail.joiningHint')}</p>}
                 </div>
+              )}
+              <dl className="grid gap-4">
+                {hasPrice && (
+                  <div className="flex items-start gap-3">
+                    <IndianRupee className="mt-1 size-5 text-primary" aria-hidden="true" />
+                    <div>
+                      <dt className="text-sm text-muted-foreground">{t('detail.dakshinaFrom')}</dt>
+                      <dd className="text-2xl font-semibold tabular-nums">{f.inr(Number(price))}</dd>
+                    </div>
+                  </div>
+                )}
                 {puja.typical_duration_minutes ? (
                   <div className="flex items-start gap-3">
                     <Clock className="mt-1 size-5 text-primary" aria-hidden="true" />

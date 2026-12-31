@@ -137,7 +137,10 @@ function Online() {
                       {t('online.showAll')}
                     </Button>
                   )}
-                  <Button render={<Link href="/browse" />} nativeButton={false}>
+                  <Button render={<Link href={selected ? `/pujas/${selected.slug}#vidhi` : '/pujas'} />} nativeButton={false}>
+                    {t('pandits.readVidhi')}
+                  </Button>
+                  <Button variant="outline" render={<Link href="/browse" />} nativeButton={false}>
                     {t('online.findNear')}
                   </Button>
                 </div>
